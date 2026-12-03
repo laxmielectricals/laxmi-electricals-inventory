@@ -196,3 +196,68 @@ test('config & turso Hrana arg/result encoding', async () => {
   assert.deepEqual(decoded.rows, [{ id: 7, price: 2480.5, name: 'Wire' }]);
   assert.equal(decoded.lastInsertRowid, 7);
 });
+
+test('bulk csv import: inserts multiple products and handles skip/update', async () => {
+  const staffRes = await req(
+    '/api/products/bulk',
+    { method: 'POST', body: JSON.stringify({ products: [{ name: 'Denied' }] }) },
+    staffToken
+  );
+  assert.equal(staffRes.status, 403);
+
+  const skuA = `CSV-A-${Date.now()}`;
+  const skuB = `CSV-B-${Date.now()}`;
+  const imp1 = await req(
+    '/api/products/bulk',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        onDuplicate: 'skip',
+        products: [
+          { sku: skuA, name: 'Bulk Wire 4mm', category: 'Wires & Cables', unit: 'coil', purchase_price: 3000, selling_price: 3500, stock_qty: 10 },
+          { sku: skuB, name: 'Bulk Bulb 12W', category: 'LED Lighting', unit: 'pcs', purchase_price: 100, selling_price: 140, stock_qty: 25 },
+          { sku: 'BAD', name: '' },
+        ],
+      }),
+    },
+    ownerToken
+  );
+  assert.equal(imp1.status, 200);
+  assert.equal(imp1.data.inserted, 2);
+  assert.equal(imp1.data.errors.length, 1);
+
+  // Re-import skuA with skip -> skipped: 1
+  const impSkip = await req(
+    '/api/products/bulk',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        onDuplicate: 'skip',
+        products: [{ sku: skuA, name: 'Bulk Wire 4mm Updated', selling_price: 3900 }],
+      }),
+    },
+    ownerToken
+  );
+  assert.equal(impSkip.status, 200);
+  assert.equal(impSkip.data.skipped, 1);
+
+  // Re-import skuA with update -> updated: 1
+  const impUpd = await req(
+    '/api/products/bulk',
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        onDuplicate: 'update',
+        products: [{ sku: skuA, name: 'Bulk Wire 4mm Updated', selling_price: 3900, stock_qty: 15 }],
+      }),
+    },
+    ownerToken
+  );
+  assert.equal(impUpd.status, 200);
+  assert.equal(impUpd.data.updated, 1);
+
+  const check = await req(`/api/products?q=${encodeURIComponent(skuA)}`, {}, ownerToken);
+  assert.equal(check.data.products[0].name, 'Bulk Wire 4mm Updated');
+  assert.equal(check.data.products[0].selling_price, 3900);
+  assert.equal(check.data.products[0].stock_qty, 15);
+});

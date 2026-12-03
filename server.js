@@ -364,6 +364,92 @@ async function handleApi(req, res, urlObj) {
     }
   }
 
+  if (pathname === '/api/products/bulk' && method === 'POST') {
+    if (!requireOwner(user, res)) return;
+    const b = await readBody(req);
+    const rows = Array.isArray(b.products) ? b.products : [];
+    const onDuplicate = b.onDuplicate === 'update' ? 'update' : 'skip';
+    if (rows.length === 0) return sendJson(res, 400, { error: 'No product rows provided' });
+    if (rows.length > 1000) return sendJson(res, 400, { error: 'Maximum 1000 rows per import' });
+
+    const result = await withTransaction(async (tx) => {
+      let inserted = 0;
+      let updated = 0;
+      let skipped = 0;
+      const errors = [];
+      const batchStamp = Date.now().toString().slice(-5);
+
+      for (let idx = 0; idx < rows.length; idx++) {
+        const r = rows[idx] || {};
+        const name = String(r.name || '').trim();
+        if (!name) {
+          errors.push({ row: idx + 1, error: 'Missing product name' });
+          continue;
+        }
+        const sku = String(r.sku || '').trim() || `LE-CSV-${batchStamp}-${idx + 1}`;
+        const nameMr = String(r.name_mr || '').trim();
+        const category = String(r.category || 'Conduits & Accessories').trim() || 'Conduits & Accessories';
+        const brand = String(r.brand || '').trim();
+        const unit = String(r.unit || 'pcs').trim() || 'pcs';
+        const hsnCode = String(r.hsn_code || '8536').trim() || '8536';
+        const gstRate = Number.isFinite(Number(r.gst_rate)) ? Number(r.gst_rate) : 18;
+        const purchasePrice = Math.max(0, Number(r.purchase_price || 0) || 0);
+        const sellingPrice = Math.max(0, Number(r.selling_price || 0) || 0);
+        const mrp = Math.max(0, Number(r.mrp || 0) || 0);
+        const stockQty = Math.max(0, Number(r.stock_qty || 0) || 0);
+        const minAlert = Math.max(0, Number.isFinite(Number(r.min_stock_alert)) && r.min_stock_alert !== '' ? Number(r.min_stock_alert) : 5);
+        const rackLocation = String(r.rack_location || '').trim();
+
+        const existing = await tx.queryOne('SELECT * FROM products WHERE sku = ?', sku);
+        if (existing) {
+          if (onDuplicate === 'skip' && existing.active) {
+            skipped++;
+            continue;
+          }
+          const nextStock = r.stock_qty !== undefined && r.stock_qty !== '' ? stockQty : Number(existing.stock_qty);
+          await tx.execute(
+            `UPDATE products SET
+              active = 1, name = ?, name_mr = ?, category = ?, brand = ?, unit = ?,
+              hsn_code = ?, gst_rate = ?, purchase_price = ?, selling_price = ?, mrp = ?,
+              stock_qty = ?, min_stock_alert = ?, rack_location = ?, updated_at = datetime('now', 'localtime')
+             WHERE id = ?`,
+            name, nameMr, category, brand, unit, hsnCode, gstRate,
+            purchasePrice, sellingPrice, mrp, nextStock, minAlert, rackLocation, existing.id
+          );
+          const diff = +(nextStock - Number(existing.stock_qty)).toFixed(3);
+          if (diff !== 0) {
+            await tx.execute(
+              `INSERT INTO stock_movements (product_id, type, qty_change, balance_after, reference_type, note, created_by)
+               VALUES (?, 'ADJUST', ?, ?, 'csv_import', 'CSV bulk import update', ?)`,
+              existing.id, diff, nextStock, user.id
+            );
+          }
+          updated++;
+          continue;
+        }
+
+        const resInsert = await tx.execute(
+          `INSERT INTO products (sku, name, name_mr, category, brand, unit, hsn_code, gst_rate, purchase_price, selling_price, mrp, stock_qty, min_stock_alert, rack_location)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          sku, name, nameMr, category, brand, unit, hsnCode, gstRate,
+          purchasePrice, sellingPrice, mrp, stockQty, minAlert, rackLocation
+        );
+        if (stockQty > 0) {
+          await tx.execute(
+            `INSERT INTO stock_movements (product_id, type, qty_change, balance_after, reference_type, note, created_by)
+             VALUES (?, 'IN', ?, ?, 'opening', 'CSV bulk import', ?)`,
+            resInsert.lastInsertRowid, stockQty, stockQty, user.id
+          );
+        }
+        inserted++;
+      }
+
+      return { inserted, updated, skipped, errors, total: rows.length };
+    });
+
+    return sendJson(res, 200, result);
+  }
+
   const prodMatch = pathname.match(/^\/api\/products\/(\d+)(?:\/(adjust))?$/);
   if (prodMatch) {
     const id = Number(prodMatch[1]);
