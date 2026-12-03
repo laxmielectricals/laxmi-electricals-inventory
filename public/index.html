@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laxmi Electricals — Inventory &amp; Billing Portal</title>
+  <link rel="icon" type="image/jpeg" href="/logo-icon.jpg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-screen hidden">
+    <div class="login-card">
+      <div class="login-brand-centered">
+        <img src="/logo.jpg" alt="Laxmi Electricals" class="login-logo-img" />
+        <p class="marathi-sub">लक्ष्मी इलेक्ट्रिकल्स • इन्व्हेंटरी आणि बिलिंग पोर्टल</p>
+      </div>
+
+      <div class="lang-pills-row">
+        <button type="button" class="lang-pill" data-lang="bi">EN + मराठी</button>
+        <button type="button" class="lang-pill" data-lang="en">English</button>
+        <button type="button" class="lang-pill" data-lang="mr">मराठी</button>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <div class="field">
+          <label for="login-username" data-i18n="username">Username</label>
+          <input id="login-username" type="text" autocomplete="username" placeholder="owner or staff" required />
+        </div>
+        <div class="field">
+          <label for="login-password" data-i18n="password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+        <div id="login-error" class="alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="signIn">Sign In</button>
+      </form>
+
+      <div id="demo-login-box" class="demo-box">
+        <div class="demo-title" data-i18n="quickDemo">Quick Login (Demo)</div>
+        <div class="demo-buttons">
+          <button type="button" class="btn btn-outline btn-sm" id="fill-owner-btn">
+            👑 Owner (मालक): <code>owner / laxmi123</code>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="fill-staff-btn">
+            🧾 Staff (कर्मचारी): <code>staff / staff123</code>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo-wrap">
+          <img src="/logo-icon.jpg" alt="Laxmi Electricals" class="brand-logo-icon" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-name" id="sidebar-shop-name">Laxmi Electricals</div>
+          <div class="brand-sub" id="sidebar-shop-sub">लक्ष्मी इलेक्ट्रिकल्स</div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close menu">✕</button>
+      </div>
+
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="user-avatar">O</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-fullname">Owner</div>
+            <div class="user-role" id="user-role-badge">owner</div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm btn-block" data-i18n="logout">Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open menu">☰</button>
+          <h2 id="page-title" class="page-title">Dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" class="lang-btn" data-lang="bi">EN+मर</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="mr">मराठी</button>
+          </div>
+          <button id="quick-bill-btn" class="btn btn-primary btn-sm">+ <span data-i18n="navPos">New Bill</span></button>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content"></main>
+    </div>
+  </div>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-dialog" class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close-btn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- PRINTABLE INVOICE CONTAINER -->
+  <div id="print-area" class="print-area"></div>
+
+  <script src="/i18n.js"></script>
+  <script src="/modules.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
