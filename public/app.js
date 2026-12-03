@@ -498,6 +498,7 @@ async function renderInventory() {
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button id="inv-export-btn" class="btn btn-subtle btn-sm">⬇ ${escapeHtml(t('exportCsv'))}</button>
+          ${isOwner ? `<button id="inv-import-btn" class="btn btn-subtle btn-sm">⬆ ${escapeHtml(t('importCsv'))}</button>` : ''}
           ${isOwner ? `<button id="inv-add-btn" class="btn btn-primary btn-pill btn-sm">+ ${escapeHtml(t('addProduct'))}</button>` : ''}
         </div>
       </div>
@@ -548,6 +549,7 @@ async function renderInventory() {
     });
     downloadCsv('laxmi-electricals-inventory.csv', headers, rows);
   });
+  document.getElementById('inv-import-btn')?.addEventListener('click', () => openCsvImportModal());
   document.getElementById('inv-add-btn')?.addEventListener('click', () => openProductModal(null));
 }
 
@@ -765,6 +767,224 @@ function openAdjustModal(prod) {
       await renderInventory();
     } catch (err) {
       toast(err.message, 'error');
+    }
+  });
+}
+
+function parseCsvText(rawText) {
+  const text = String(rawText || '').replace(/^\uFEFF/, '').trim();
+  if (!text) return [];
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else {
+      if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(cell.trim());
+        cell = '';
+      } else if (ch === '\r' && next === '\n') {
+        row.push(cell.trim());
+        rows.push(row);
+        row = [];
+        cell = '';
+        i++;
+      } else if (ch === '\n' || ch === '\r') {
+        row.push(cell.trim());
+        rows.push(row);
+        row = [];
+        cell = '';
+      } else {
+        cell += ch;
+      }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell.trim());
+    rows.push(row);
+  }
+  const nonEmpty = rows.filter((r) => r.some((v) => v !== ''));
+  if (nonEmpty.length < 2) return [];
+
+  const headerMap = {
+    sku: 'sku',
+    code: 'sku',
+    name: 'name',
+    productname: 'name',
+    product: 'name',
+    item: 'name',
+    marathiname: 'name_mr',
+    namemr: 'name_mr',
+    category: 'category',
+    brand: 'brand',
+    unit: 'unit',
+    hsn: 'hsn_code',
+    hsncode: 'hsn_code',
+    gst: 'gst_rate',
+    gstrate: 'gst_rate',
+    purchaseprice: 'purchase_price',
+    cost: 'purchase_price',
+    costprice: 'purchase_price',
+    sellingprice: 'selling_price',
+    price: 'selling_price',
+    rate: 'selling_price',
+    mrp: 'mrp',
+    stock: 'stock_qty',
+    stockqty: 'stock_qty',
+    quantity: 'stock_qty',
+    qty: 'stock_qty',
+    minalert: 'min_stock_alert',
+    minstockalert: 'min_stock_alert',
+    minqty: 'min_stock_alert',
+    rack: 'rack_location',
+    racklocation: 'rack_location',
+  };
+
+  const headers = nonEmpty[0].map((h) => headerMap[h.toLowerCase().replace(/[^a-z0-9]/g, '')] || null);
+  return nonEmpty.slice(1).map((vals) => {
+    const obj = {};
+    headers.forEach((key, idx) => {
+      if (key) obj[key] = vals[idx] ?? '';
+    });
+    return obj;
+  });
+}
+
+function openCsvImportModal() {
+  let parsedRows = [];
+
+  openModal(
+    t('importCsvTitle'),
+    `
+    <div class="form-stack">
+      <div style="font-size:0.86rem;color:var(--text-muted)">${escapeHtml(t('csvHelpHint'))}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="csv-sample-btn" class="btn btn-subtle btn-sm">⬇ ${escapeHtml(t('downloadSampleCsv'))}</button>
+      </div>
+      <div class="field">
+        <label>${escapeHtml(t('chooseCsvFile'))}</label>
+        <input id="csv-file-input" type="file" accept=".csv,text/csv" />
+      </div>
+      <div class="field">
+        <label>${escapeHtml(t('orPasteCsv'))}</label>
+        <textarea id="csv-paste-input" rows="4" placeholder="SKU,Name,Marathi Name,Category,Brand,Unit,HSN,GST%,Purchase Price,Selling Price,MRP,Stock,Min Alert,Rack"></textarea>
+      </div>
+      <div class="field">
+        <label>${escapeHtml(t('duplicateSkuAction'))}</label>
+        <select id="csv-dup-mode">
+          <option value="skip">${escapeHtml(t('skipDuplicates'))}</option>
+          <option value="update">${escapeHtml(t('updateDuplicates'))}</option>
+        </select>
+      </div>
+      <div id="csv-preview-box" class="hidden"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px">
+        <button type="button" class="btn btn-subtle" id="csv-cancel-btn">${escapeHtml(t('cancel'))}</button>
+        <button type="button" class="btn btn-primary btn-pill" id="csv-submit-btn" disabled>${escapeHtml(t('importNowBtn'))}</button>
+      </div>
+    </div>
+  `
+  );
+
+  const updatePreview = (text) => {
+    parsedRows = parseCsvText(text);
+    const box = document.getElementById('csv-preview-box');
+    const submitBtn = document.getElementById('csv-submit-btn');
+    if (parsedRows.length === 0) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      submitBtn.disabled = true;
+      return;
+    }
+    submitBtn.disabled = false;
+    box.classList.remove('hidden');
+    const sample = parsedRows.slice(0, 5);
+    box.innerHTML = `
+      <div style="font-size:0.82rem;font-weight:600;margin-bottom:6px">${escapeHtml(t('csvPreviewLabel'))}: ${parsedRows.length}</div>
+      <div class="table-wrap" style="border:1px solid var(--border);border-radius:12px">
+        <table>
+          <thead>
+            <tr>
+              <th>${escapeHtml(t('sku'))}</th>
+              <th>${escapeHtml(t('productName'))}</th>
+              <th class="text-right">${escapeHtml(t('quantity'))}</th>
+              <th class="text-right">${escapeHtml(t('sellingPrice'))}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sample
+              .map(
+                (r) => `
+              <tr>
+                <td><code>${escapeHtml(r.sku || 'AUTO')}</code></td>
+                <td>${escapeHtml(r.name || '—')}</td>
+                <td class="text-right">${escapeHtml(r.stock_qty ?? '0')} ${escapeHtml(r.unit || 'pcs')}</td>
+                <td class="text-right">${fmtCurrency(r.selling_price || 0)}</td>
+              </tr>`
+              )
+              .join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  };
+
+  document.getElementById('csv-sample-btn').addEventListener('click', () => {
+    downloadCsv(
+      'laxmi-products-sample.csv',
+      ['SKU', 'Name', 'Marathi Name', 'Category', 'Brand', 'Unit', 'HSN', 'GST%', 'Purchase Price', 'Selling Price', 'MRP', 'Stock', 'Min Alert', 'Rack'],
+      [
+        ['LE-WIR-101', 'Polycab FR-LSH Wire 4.0 sq mm (90m)', 'पॉलीकॅब कॉपर वायर ४.० चौ.मिमी', 'Wires & Cables', 'Polycab', 'coil', '8544', '18', '3250', '3790', '4200', '15', '5', 'Rack A-2'],
+        ['LE-LED-102', 'Syska 12W LED Bulb (Warm White)', 'सिस्का १२ वॅट एलईडी बल्ब', 'LED Lighting', 'Syska', 'pcs', '9405', '12', '110', '150', '190', '40', '10', 'Rack C-3'],
+      ]
+    );
+  });
+
+  document.getElementById('csv-file-input').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const content = await file.text();
+    document.getElementById('csv-paste-input').value = content;
+    updatePreview(content);
+  });
+
+  document.getElementById('csv-paste-input').addEventListener('input', (e) => {
+    updatePreview(e.target.value);
+  });
+
+  document.getElementById('csv-cancel-btn').addEventListener('click', closeModal);
+
+  document.getElementById('csv-submit-btn').addEventListener('click', async () => {
+    if (parsedRows.length === 0) return;
+    const submitBtn = document.getElementById('csv-submit-btn');
+    submitBtn.disabled = true;
+    try {
+      const res = await api('/api/products/bulk', {
+        method: 'POST',
+        body: JSON.stringify({
+          products: parsedRows,
+          onDuplicate: document.getElementById('csv-dup-mode').value,
+        }),
+      });
+      toast(`Added: ${res.inserted} | Updated: ${res.updated} | Skipped: ${res.skipped}`, 'success');
+      closeModal();
+      await renderInventory();
+    } catch (err) {
+      toast(err.message, 'error');
+      submitBtn.disabled = false;
     }
   });
 }
