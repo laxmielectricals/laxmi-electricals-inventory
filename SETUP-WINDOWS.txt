@@ -1,0 +1,28 @@
+====================================================================
+  LAXMI ELECTRICALS - WINDOWS PC SETUP GUIDE
+====================================================================
+
+1. INSTALL NODE.JS (One-time setup)
+   - Download and install Node.js v24 LTS (or v22.13+) from:
+     https://nodejs.org/
+   - Keep all default options during installation and click Next -> Finish.
+
+2. EXTRACT THIS FOLDER
+   - Extract the ZIP file to a permanent folder on your PC, for example:
+     D:\LaxmiElectricals\
+   - (Tip: Keep the folder outside live Google Drive sync so the
+     database never conflicts. Use the built-in Backup button in
+     Settings to save copies to Google Drive!)
+
+3. START THE SOFTWARE
+   - Double-click "start-laxmi.bat".
+   - It will start the local server and open the software window
+     automatically at http://localhost:3456.
+   - Optional: Double-click "Create-Desktop-Shortcut.bat" once to put
+     a "Laxmi Electricals Inventory" icon on your Windows Desktop!
+
+DEFAULT LOGIN ACCOUNTS:
+   - Owner (मालक):   owner / laxmi123
+   - Staff (कर्मचारी): staff / staff123
+   (You can change passwords and add staff inside Settings & Staff.)
+====================================================================

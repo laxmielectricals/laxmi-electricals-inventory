@@ -1,0 +1,13 @@
+{
+  "name": "laxmi-electricals-inventory",
+  "version": "1.0.0",
+  "description": "Laxmi Electricals bilingual Inventory & GST Billing Portal (Local SQLite + Turso Cloud)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test.js"
+  }
+}

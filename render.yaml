@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: laxmi-electricals-inventory
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: HIDE_DEMO_LOGIN
+        value: "true"
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
+      - key: DEFAULT_OWNER_PASSWORD
+        sync: false
+      - key: DEFAULT_STAFF_PASSWORD
+        sync: false
