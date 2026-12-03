@@ -8,7 +8,7 @@ window.Modules = {
       <div class="pos-layout">
         <div class="card">
           <div class="card-header">
-            <input id="pos-search" class="input" style="flex:1;min-width:180px" type="search" value="${escapeHtml(state.posFilter.q)}" placeholder="${escapeHtml(t('searchPlaceholder'))}" />
+            <input id="pos-search" class="input search-pill" style="flex:1;min-width:180px" type="search" value="${escapeHtml(state.posFilter.q)}" placeholder="${escapeHtml(t('searchPlaceholder'))}" />
             <select id="pos-category" class="input" style="max-width:200px">
               <option value="all">${escapeHtml(t('allCategories'))}</option>
               ${CATEGORIES.map(
@@ -23,14 +23,14 @@ window.Modules = {
 
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">🧾 ${escapeHtml(t('navPos'))}</h3>
-            <button id="pos-clear-btn" class="btn btn-outline btn-xs">${escapeHtml(t('clearCart'))}</button>
+            <h3 class="card-title">${escapeHtml(t('navPos'))}</h3>
+            <button id="pos-clear-btn" class="btn btn-subtle btn-xs">${escapeHtml(t('clearCart'))}</button>
           </div>
           <div class="card-body form-stack">
             <div class="form-grid">
               <div class="field">
                 <label>${escapeHtml(t('customerName'))}</label>
-                <input id="pos-cust-name" value="Walk-in Customer" />
+                <input id="pos-cust-name" value="${escapeHtml(t('walkInCustomer'))}" />
               </div>
               <div class="field">
                 <label>${escapeHtml(t('customerPhone'))}</label>
@@ -38,10 +38,10 @@ window.Modules = {
               </div>
               <div class="field">
                 <label>${escapeHtml(t('customerGstin'))}</label>
-                <input id="pos-cust-gstin" placeholder="Optional" />
+                <input id="pos-cust-gstin" placeholder="27..." />
               </div>
               <div class="field">
-                <label>Bill Type</label>
+                <label>${escapeHtml(t('billType'))}</label>
                 <select id="pos-gst-toggle">
                   <option value="1">${escapeHtml(t('gstBill'))}</option>
                   <option value="0">${escapeHtml(t('nonGstBill'))}</option>
@@ -53,10 +53,10 @@ window.Modules = {
               <table>
                 <thead>
                   <tr>
-                    <th>Item</th>
-                    <th>Qty</th>
-                    <th class="text-right">Rate</th>
-                    <th class="text-right">Total</th>
+                    <th>${escapeHtml(t('itemCol'))}</th>
+                    <th>${escapeHtml(t('qtyCol'))}</th>
+                    <th class="text-right">${escapeHtml(t('rateCol'))}</th>
+                    <th class="text-right">${escapeHtml(t('totalCol'))}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -72,21 +72,21 @@ window.Modules = {
               <div class="field">
                 <label>${escapeHtml(t('paymentMode'))}</label>
                 <select id="pos-pay-mode">
-                  <option value="Cash">Cash</option>
-                  <option value="UPI">UPI / GPay / PhonePe</option>
-                  <option value="Card">Card</option>
-                  <option value="Credit">Credit (उधारी)</option>
+                  <option value="Cash">${escapeHtml(t('cashMode'))}</option>
+                  <option value="UPI">${escapeHtml(t('upiMode'))}</option>
+                  <option value="Card">${escapeHtml(t('cardMode'))}</option>
+                  <option value="Credit">${escapeHtml(t('creditMode'))}</option>
                 </select>
               </div>
               <div class="field span-2">
-                <label>${escapeHtml(t('paidAmount'))} (₹) <span class="sub-mr" style="display:inline">(leave full or enter partial/0 for credit)</span></label>
-                <input id="pos-paid-amount" type="number" min="0" step="0.01" placeholder="Auto full amount" />
+                <label>${escapeHtml(t('paidAmount'))} (₹) <span class="sub-mr" style="display:inline">${escapeHtml(t('paidHint'))}</span></label>
+                <input id="pos-paid-amount" type="number" min="0" step="0.01" placeholder="${escapeHtml(t('autoFullAmount'))}" />
               </div>
             </div>
 
             <div class="totals-box" id="pos-totals"></div>
 
-            <button id="pos-submit-btn" class="btn btn-primary btn-block">${escapeHtml(t('generateBill'))}</button>
+            <button id="pos-submit-btn" class="btn btn-primary btn-pill btn-block">${escapeHtml(t('generateBill'))}</button>
           </div>
         </div>
       </div>
@@ -109,17 +109,14 @@ window.Modules = {
       const el = document.getElementById('pos-catalog');
       el.innerHTML =
         filtered.length === 0
-          ? `<div style="grid-column:1/-1;color:#64748b">No items found.</div>`
+          ? `<div style="grid-column:1/-1;color:var(--text-muted)">${escapeHtml(t('noProductsFound'))}</div>`
           : filtered
               .map(
                 (p) => `
               <button type="button" class="pos-item-card ${p.stock_qty <= 0 ? 'disabled' : ''}" data-pid="${p.id}" ${p.stock_qty <= 0 ? 'disabled' : ''}>
-                <div>
-                  <div class="pos-item-name">${escapeHtml(p.name)}</div>
-                  ${p.name_mr ? `<span class="sub-mr">${escapeHtml(p.name_mr)}</span>` : ''}
-                </div>
+                <div class="pos-item-name">${renderProductTitle(p.name, p.name_mr)}</div>
                 <div class="pos-item-meta">
-                  <span>${escapeHtml(p.brand || p.category)}</span>
+                  <span>${escapeHtml(p.brand || tCat(p.category))}</span>
                   <span class="badge ${p.stock_qty <= 0 ? 'badge-danger' : p.stock_qty <= p.min_stock_alert ? 'badge-warning' : 'badge-success'}">
                     ${p.stock_qty} ${escapeHtml(p.unit)}
                   </span>
@@ -139,13 +136,14 @@ window.Modules = {
           const existing = state.cart.find((c) => c.product_id === prod.id);
           if (existing) {
             if (existing.qty + 1 > prod.stock_qty) {
-              return toast(`Max stock available: ${prod.stock_qty} ${prod.unit}`, 'error');
+              return toast(`${prod.stock_qty} ${prod.unit}`, 'error');
             }
             existing.qty += 1;
           } else {
             state.cart.push({
               product_id: prod.id,
               name: prod.name,
+              name_mr: prod.name_mr,
               unit: prod.unit,
               max_qty: prod.stock_qty,
               qty: 1,
@@ -164,26 +162,24 @@ window.Modules = {
       const tbody = document.getElementById('pos-cart-body');
 
       if (state.cart.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" style="color:#64748b;text-align:center">Select products from the catalog to add</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color:var(--text-muted);text-align:center">${escapeHtml(t('selectCatalogHint'))}</td></tr>`;
       } else {
         tbody.innerHTML = state.cart
           .map((item, idx) => {
             const base = item.qty * item.unit_price;
             const gst = isGst ? base * (item.gst_rate / 100) : 0;
             const lineTotal = base + gst;
+            const gstMeta = `${isGst ? `GST ${item.gst_rate}%` : 'Non-GST'} • ${t('maxCol')} ${item.max_qty} ${item.unit}`;
             return `
               <tr>
-                <td>
-                  <strong>${escapeHtml(item.name)}</strong>
-                  <span class="sub-mr">${isGst ? `GST ${item.gst_rate}%` : 'Non-GST'} • Max ${item.max_qty} ${escapeHtml(item.unit)}</span>
-                </td>
+                <td>${renderProductTitle(item.name, item.name_mr, gstMeta)}</td>
                 <td>
                   <div class="qty-control">
                     <input type="number" min="0.1" max="${item.max_qty}" step="1" value="${item.qty}" data-cart-qty="${idx}" />
                   </div>
                 </td>
                 <td class="text-right">
-                  <input type="number" min="0" step="0.01" value="${item.unit_price}" style="width:76px;text-align:right;padding:4px 6px;border:1px solid #cbd5e1;border-radius:6px" data-cart-price="${idx}" />
+                  <input type="number" min="0" step="0.01" value="${item.unit_price}" style="width:76px;text-align:right;padding:4px 6px;border:1px solid var(--border-strong);border-radius:8px" data-cart-price="${idx}" />
                 </td>
                 <td class="text-right"><strong>${fmtCurrency(lineTotal)}</strong></td>
                 <td><button type="button" class="btn btn-danger btn-xs" data-cart-rm="${idx}">✕</button></td>
@@ -210,11 +206,7 @@ window.Modules = {
 
       const payMode = document.getElementById('pos-pay-mode').value;
       const paidInput = document.getElementById('pos-paid-amount');
-      if (payMode === 'Credit' && paidInput.value === '') {
-        paidInput.placeholder = '0 (Full Credit)';
-      } else {
-        paidInput.placeholder = `Full: ${grand.toFixed(2)}`;
-      }
+      paidInput.placeholder = payMode === 'Credit' ? '0' : `${grand.toFixed(2)}`;
 
       tbody.querySelectorAll('[data-cart-qty]').forEach((inp) => {
         inp.addEventListener('change', (e) => {
@@ -222,7 +214,7 @@ window.Modules = {
           const v = Number(e.target.value);
           if (v <= 0) state.cart.splice(i, 1);
           else if (v > state.cart[i].max_qty) {
-            toast(`Only ${state.cart[i].max_qty} available`, 'error');
+            toast(`${state.cart[i].max_qty} ${state.cart[i].unit}`, 'error');
             state.cart[i].qty = state.cart[i].max_qty;
           } else {
             state.cart[i].qty = v;
@@ -258,11 +250,7 @@ window.Modules = {
     document.getElementById('pos-gst-toggle').addEventListener('change', drawCart);
     document.getElementById('pos-discount').addEventListener('input', drawCart);
     document.getElementById('pos-pay-mode').addEventListener('change', (e) => {
-      if (e.target.value === 'Credit') {
-        document.getElementById('pos-paid-amount').value = '0';
-      } else {
-        document.getElementById('pos-paid-amount').value = '';
-      }
+      document.getElementById('pos-paid-amount').value = e.target.value === 'Credit' ? '0' : '';
       drawCart();
     });
 
@@ -272,7 +260,7 @@ window.Modules = {
     });
 
     document.getElementById('pos-submit-btn').addEventListener('click', async () => {
-      if (state.cart.length === 0) return toast('Please add items to bill first', 'error');
+      if (state.cart.length === 0) return toast(t('selectCatalogHint'), 'error');
       const isGstBill = document.getElementById('pos-gst-toggle').value === '1';
       const discount = Math.max(0, Number(document.getElementById('pos-discount').value || 0));
       const paymentMode = document.getElementById('pos-pay-mode').value;
@@ -308,7 +296,7 @@ window.Modules = {
           }),
         });
         state.cart = [];
-        toast(`Invoice ${resSale.sale.invoice_number} generated!`, 'success');
+        toast(resSale.sale.invoice_number, 'success');
         await this.renderPos();
         await this.openInvoiceModal(resSale.sale.id);
       } catch (err) {
@@ -329,30 +317,30 @@ window.Modules = {
       <div class="card">
         <div class="card-header">
           <div class="toolbar-group">
-            <input id="sales-search" class="input search-input" type="search" placeholder="Search invoice #, customer, mobile..." />
+            <input id="sales-search" class="input search-input search-pill" type="search" placeholder="${escapeHtml(t('searchSalesPlaceholder'))}" />
             <select id="sales-status" class="input" style="max-width:170px">
-              <option value="all">All Status</option>
+              <option value="all">${escapeHtml(t('allStatus'))}</option>
               <option value="paid">${escapeHtml(t('paid'))}</option>
               <option value="partial">${escapeHtml(t('partial'))}</option>
               <option value="credit">${escapeHtml(t('credit'))}</option>
             </select>
           </div>
-          <div style="display:flex;gap:8px">
-            <button id="sales-csv-btn" class="btn btn-outline btn-sm">⬇ ${escapeHtml(t('exportCsv'))}</button>
-            <button id="sales-new-btn" class="btn btn-primary btn-sm">+ ${escapeHtml(t('navPos'))}</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="sales-csv-btn" class="btn btn-subtle btn-sm">⬇ ${escapeHtml(t('exportCsv'))}</button>
+            <button id="sales-new-btn" class="btn btn-primary btn-pill btn-sm">+ ${escapeHtml(t('navPos'))}</button>
           </div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Invoice #</th>
-                <th>Date</th>
+                <th>${escapeHtml(t('invoiceCol'))}</th>
+                <th>${escapeHtml(t('dateCol'))}</th>
                 <th>${escapeHtml(t('customerName'))}</th>
-                <th>Mode</th>
+                <th>${escapeHtml(t('modeCol'))}</th>
                 <th class="text-right">${escapeHtml(t('grandTotal'))}</th>
                 <th class="text-right">${escapeHtml(t('paidAmount'))}</th>
-                <th>Status</th>
+                <th>${escapeHtml(t('statusCol'))}</th>
                 <th>${escapeHtml(t('actions'))}</th>
               </tr>
             </thead>
@@ -365,7 +353,7 @@ window.Modules = {
     const drawRows = (list) => {
       const tbody = document.getElementById('sales-tbody');
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8">No sales bills found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8">${escapeHtml(t('noSalesFound'))}</td></tr>`;
         return;
       }
       tbody.innerHTML = list
@@ -375,17 +363,17 @@ window.Modules = {
             s.payment_status === 'paid' ? 'badge-success' : s.payment_status === 'partial' ? 'badge-warning' : 'badge-danger';
           return `
             <tr>
-              <td><strong>${escapeHtml(s.invoice_number)}</strong><span class="sub-mr">${s.is_gst_bill ? 'GST Bill' : 'Estimate'}</span></td>
+              <td><strong>${escapeHtml(s.invoice_number)}</strong><span class="sub-mr">${escapeHtml(s.is_gst_bill ? t('gstBill') : t('nonGstBill'))}</span></td>
               <td>${escapeHtml(s.sale_date)}</td>
               <td>${escapeHtml(s.customer_name)}<span class="sub-mr">${escapeHtml(s.customer_phone || '')}</span></td>
-              <td>${escapeHtml(s.payment_mode)}</td>
+              <td>${escapeHtml(tPayMode(s.payment_mode))}</td>
               <td class="text-right"><strong>${fmtCurrency(s.total_amount)}</strong></td>
-              <td class="text-right">${fmtCurrency(s.paid_amount)}${due > 0 ? `<span class="sub-mr" style="color:#dc2626">Due ${fmtCurrency(due)}</span>` : ''}</td>
+              <td class="text-right">${fmtCurrency(s.paid_amount)}${due > 0 ? `<span class="sub-mr" style="color:var(--danger)">${escapeHtml(t('duePrefix'))} ${fmtCurrency(due)}</span>` : ''}</td>
               <td><span class="badge ${badgeCls}">${escapeHtml(t(s.payment_status))}</span></td>
               <td>
-                <div style="display:flex;gap:5px">
-                  <button class="btn btn-outline btn-xs" data-view-inv="${s.id}">🖨 Invoice</button>
-                  ${due > 0 ? `<button class="btn btn-primary btn-xs" data-collect="${s.id}">₹ Collect</button>` : ''}
+                <div style="display:flex;gap:5px;flex-wrap:wrap">
+                  <button class="btn btn-subtle btn-xs" data-view-inv="${s.id}">${escapeHtml(t('invoiceBtn'))}</button>
+                  ${due > 0 ? `<button class="btn btn-primary btn-xs" data-collect="${s.id}">₹ ${escapeHtml(t('collectBtn'))}</button>` : ''}
                 </div>
               </td>
             </tr>`;
@@ -401,16 +389,16 @@ window.Modules = {
           if (!sale) return;
           const due = +(sale.total_amount - sale.paid_amount).toFixed(2);
           openModal(
-            `Collect Payment — ${sale.invoice_number}`,
+            `${t('collectPaymentTitle')} — ${sale.invoice_number}`,
             `
             <form id="collect-form" class="form-stack">
-              <div>Customer: <strong>${escapeHtml(sale.customer_name)}</strong> • Pending: <strong>${fmtCurrency(due)}</strong></div>
+              <div>${escapeHtml(t('customerName'))}: <strong>${escapeHtml(sale.customer_name)}</strong> • ${escapeHtml(t('pendingLabel'))}: <strong>${fmtCurrency(due)}</strong></div>
               <div class="field">
-                <label>Amount Received (₹)</label>
+                <label>${escapeHtml(t('amountReceivedLabel'))}</label>
                 <input name="amount" type="number" step="0.01" max="${due}" min="1" value="${due}" required />
               </div>
               <div style="display:flex;justify-content:flex-end;gap:8px">
-                <button type="button" class="btn btn-outline" id="col-cancel">${escapeHtml(t('cancel'))}</button>
+                <button type="button" class="btn btn-subtle" id="col-cancel">${escapeHtml(t('cancel'))}</button>
                 <button type="submit" class="btn btn-primary">${escapeHtml(t('save'))}</button>
               </div>
             </form>`
@@ -463,44 +451,45 @@ window.Modules = {
 
   async openInvoiceModal(saleId) {
     const { sale, settings } = await api(`/api/sales/${saleId}`);
+    const brand = getShopBrandPair();
     const sheetHtml = `
       <div class="invoice-sheet">
         <div class="invoice-top">
           <div style="display:flex;align-items:center;gap:12px">
-            <img src="/logo-icon.jpg" alt="Laxmi Electricals" style="width:52px;height:52px;object-fit:contain;border-radius:8px;border:1px solid #e2e8f0;padding:3px;background:#fff" />
+            <img src="/logo-icon.jpg" alt="Laxmi Electricals" style="width:52px;height:52px;object-fit:contain;border-radius:10px;border:1px solid #e2e8f0;padding:3px;background:#fff" />
             <div>
-              <h2 style="margin:0">${escapeHtml(settings.shop_name || 'Laxmi Electricals')}</h2>
-              <div style="font-size:0.85rem;color:#475569">${escapeHtml(settings.shop_name_mr || 'लक्ष्मी इलेक्ट्रिकल्स')}</div>
+              <h2 style="margin:0">${escapeHtml(brand.primary)}</h2>
+              <div style="font-size:0.85rem;color:#475569">${escapeHtml(brand.secondary)}</div>
               <div style="font-size:0.82rem;margin-top:4px">${escapeHtml(settings.address || '')}</div>
-              <div style="font-size:0.82rem">Phone: ${escapeHtml(settings.phone || '')} ${sale.is_gst_bill && settings.gstin ? `• GSTIN: ${escapeHtml(settings.gstin)}` : ''}</div>
+              <div style="font-size:0.82rem">${escapeHtml(t('phoneLabel'))}: ${escapeHtml(settings.phone || '')} ${sale.is_gst_bill && settings.gstin ? `• GSTIN: ${escapeHtml(settings.gstin)}` : ''}</div>
             </div>
           </div>
           <div style="text-align:right">
-            <div style="font-weight:800;font-size:1.05rem">${sale.is_gst_bill ? 'TAX INVOICE' : 'ESTIMATE / BILL'}</div>
+            <div style="font-weight:800;font-size:1.05rem">${escapeHtml(sale.is_gst_bill ? t('gstBill') : t('nonGstBill'))}</div>
             <div><strong>#${escapeHtml(sale.invoice_number)}</strong></div>
-            <div style="font-size:0.82rem">Date: ${escapeHtml(sale.sale_date)}</div>
+            <div style="font-size:0.82rem">${escapeHtml(t('dateCol'))}: ${escapeHtml(sale.sale_date)}</div>
           </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:0.86rem">
           <div>
-            <strong>Bill To:</strong> ${escapeHtml(sale.customer_name)}
+            <strong>${escapeHtml(t('customerName'))}:</strong> ${escapeHtml(sale.customer_name)}
             ${sale.customer_phone ? `(${escapeHtml(sale.customer_phone)})` : ''}
             ${sale.customer_gstin ? `<div>GSTIN: ${escapeHtml(sale.customer_gstin)}</div>` : ''}
           </div>
-          <div>Payment: <strong>${escapeHtml(sale.payment_mode)}</strong> (${escapeHtml(sale.payment_status.toUpperCase())})</div>
+          <div>${escapeHtml(t('paymentMode'))}: <strong>${escapeHtml(tPayMode(sale.payment_mode))}</strong> (${escapeHtml(t(sale.payment_status))})</div>
         </div>
 
         <table>
           <thead>
             <tr>
               <th>#</th>
-              <th>Item</th>
+              <th>${escapeHtml(t('itemCol'))}</th>
               <th>HSN</th>
-              <th class="text-right">Qty</th>
-              <th class="text-right">Rate</th>
+              <th class="text-right">${escapeHtml(t('qtyCol'))}</th>
+              <th class="text-right">${escapeHtml(t('rateCol'))}</th>
               ${sale.is_gst_bill ? '<th class="text-right">GST</th>' : ''}
-              <th class="text-right">Amount</th>
+              <th class="text-right">${escapeHtml(t('totalCol'))}</th>
             </tr>
           </thead>
           <tbody>
@@ -523,24 +512,24 @@ window.Modules = {
 
         <div style="display:flex;justify-content:flex-end;margin-top:14px">
           <div style="width:260px;font-size:0.88rem">
-            <div class="totals-row"><span>Subtotal:</span><span>${fmtCurrency(sale.subtotal)}</span></div>
-            ${sale.is_gst_bill ? `<div class="totals-row"><span>GST Total:</span><span>${fmtCurrency(sale.gst_amount)}</span></div>` : ''}
-            ${sale.discount > 0 ? `<div class="totals-row"><span>Discount:</span><span>- ${fmtCurrency(sale.discount)}</span></div>` : ''}
-            <div class="totals-row grand"><span>Grand Total:</span><span>${fmtCurrency(sale.total_amount)}</span></div>
-            <div class="totals-row"><span>Paid:</span><span>${fmtCurrency(sale.paid_amount)}</span></div>
-            ${sale.total_amount - sale.paid_amount > 0 ? `<div class="totals-row" style="color:#dc2626"><span>Balance Due:</span><span>${fmtCurrency(sale.total_amount - sale.paid_amount)}</span></div>` : ''}
+            <div class="totals-row"><span>${escapeHtml(t('subtotal'))}:</span><span>${fmtCurrency(sale.subtotal)}</span></div>
+            ${sale.is_gst_bill ? `<div class="totals-row"><span>${escapeHtml(t('gstTotal'))}:</span><span>${fmtCurrency(sale.gst_amount)}</span></div>` : ''}
+            ${sale.discount > 0 ? `<div class="totals-row"><span>${escapeHtml(t('discount'))}:</span><span>- ${fmtCurrency(sale.discount)}</span></div>` : ''}
+            <div class="totals-row grand"><span>${escapeHtml(t('grandTotal'))}:</span><span>${fmtCurrency(sale.total_amount)}</span></div>
+            <div class="totals-row"><span>${escapeHtml(t('paidAmount'))}:</span><span>${fmtCurrency(sale.paid_amount)}</span></div>
+            ${sale.total_amount - sale.paid_amount > 0 ? `<div class="totals-row" style="color:var(--danger)"><span>${escapeHtml(t('balanceDue'))}:</span><span>${fmtCurrency(sale.total_amount - sale.paid_amount)}</span></div>` : ''}
           </div>
         </div>
       </div>
     `;
 
     openModal(
-      `Invoice ${sale.invoice_number}`,
+      `${t('invoiceBtn')} ${sale.invoice_number}`,
       `
       ${sheetHtml}
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
-        <button id="inv-modal-close" class="btn btn-outline">${escapeHtml(t('cancel'))}</button>
-        <button id="inv-modal-print" class="btn btn-primary">🖨 ${escapeHtml(t('print'))}</button>
+        <button id="inv-modal-close" class="btn btn-subtle">${escapeHtml(t('cancel'))}</button>
+        <button id="inv-modal-print" class="btn btn-primary btn-pill">🖨 ${escapeHtml(t('print'))}</button>
       </div>
     `
     );
@@ -566,26 +555,26 @@ window.Modules = {
     main.innerHTML = `
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">🚚 ${escapeHtml(t('navPurchases'))}</h3>
-          <button id="new-purchase-btn" class="btn btn-primary btn-sm">+ ${escapeHtml(t('recordPurchase'))}</button>
+          <h3 class="card-title">${escapeHtml(t('navPurchases'))}</h3>
+          <button id="new-purchase-btn" class="btn btn-primary btn-pill btn-sm">+ ${escapeHtml(t('recordPurchase'))}</button>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Bill #</th>
-                <th>Date</th>
+                <th>${escapeHtml(t('billNumber'))}</th>
+                <th>${escapeHtml(t('dateCol'))}</th>
                 <th>${escapeHtml(t('supplier'))}</th>
-                <th>Items</th>
+                <th>${escapeHtml(t('itemsCol'))}</th>
                 <th class="text-right">${escapeHtml(t('grandTotal'))}</th>
                 <th class="text-right">${escapeHtml(t('paidAmount'))}</th>
-                <th>Status</th>
+                <th>${escapeHtml(t('statusCol'))}</th>
               </tr>
             </thead>
             <tbody>
               ${
                 purchases.length === 0
-                  ? `<tr><td colspan="7">No purchases recorded yet.</td></tr>`
+                  ? `<tr><td colspan="7">${escapeHtml(t('noPurchasesFound'))}</td></tr>`
                   : purchases
                       .map(
                         (p) => `
@@ -628,44 +617,44 @@ window.Modules = {
           </div>
           <div class="field">
             <label>${escapeHtml(t('billNumber'))}</label>
-            <input name="bill_number" placeholder="Dealer bill no." />
+            <input name="bill_number" />
           </div>
           <div class="field">
-            <label>Purchase Date</label>
+            <label>${escapeHtml(t('purchaseDate'))}</label>
             <input name="purchase_date" type="date" value="${new Date().toISOString().slice(0, 10)}" required />
           </div>
           <div class="field">
             <label>${escapeHtml(t('paymentMode'))}</label>
             <select name="payment_mode">
-              <option value="Cash">Cash</option>
-              <option value="Bank Transfer">Bank Transfer / NEFT</option>
-              <option value="UPI">UPI</option>
-              <option value="Credit">Credit (बाकी)</option>
+              <option value="Cash">${escapeHtml(t('cashMode'))}</option>
+              <option value="Bank Transfer">${escapeHtml(t('bankTransferMode'))}</option>
+              <option value="UPI">${escapeHtml(t('upiMode'))}</option>
+              <option value="Credit">${escapeHtml(t('creditMode'))}</option>
             </select>
           </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong>Items Received</strong>
-          <button type="button" id="add-pur-line" class="btn btn-outline btn-xs">+ Add Row</button>
+          <strong>${escapeHtml(t('itemsReceived'))}</strong>
+          <button type="button" id="add-pur-line" class="btn btn-subtle btn-xs">+ ${escapeHtml(t('addRow'))}</button>
         </div>
         <div id="pur-lines" class="form-stack"></div>
 
         <div class="form-grid">
           <div class="field">
             <label>${escapeHtml(t('paidAmount'))} (₹)</label>
-            <input id="pur-paid" name="paid_amount" type="number" step="0.01" min="0" placeholder="Leave blank for full paid" />
+            <input id="pur-paid" name="paid_amount" type="number" step="0.01" min="0" placeholder="${escapeHtml(t('autoFullAmount'))}" />
           </div>
           <div class="field">
-            <label>Notes</label>
-            <input name="notes" placeholder="Transport / remarks" />
+            <label>${escapeHtml(t('notesLabel'))}</label>
+            <input name="notes" />
           </div>
         </div>
 
         <div class="totals-box" id="pur-total-box"></div>
 
         <div style="display:flex;justify-content:flex-end;gap:8px">
-          <button type="button" class="btn btn-outline" id="pur-cancel">${escapeHtml(t('cancel'))}</button>
+          <button type="button" class="btn btn-subtle" id="pur-cancel">${escapeHtml(t('cancel'))}</button>
           <button type="submit" class="btn btn-primary">${escapeHtml(t('save'))}</button>
         </div>
       </form>
@@ -679,10 +668,10 @@ window.Modules = {
           (row, idx) => `
           <div style="display:grid;grid-template-columns:2fr 0.8fr 1fr 0.7fr auto;gap:6px;align-items:center">
             <select class="input" data-pur-prod="${idx}">
-              ${state.products.map((p) => `<option value="${p.id}" ${Number(row.product_id) === p.id ? 'selected' : ''}>${escapeHtml(p.name)} (${p.stock_qty} ${p.unit})</option>`).join('')}
+              ${state.products.map((p) => `<option value="${p.id}" ${Number(row.product_id) === p.id ? 'selected' : ''}>${escapeHtml(window.I18N.lang === 'mr' ? (p.name_mr || p.name) : p.name)} (${p.stock_qty} ${p.unit})</option>`).join('')}
             </select>
-            <input class="input" type="number" step="0.01" min="0.1" value="${row.qty}" data-pur-qty="${idx}" placeholder="Qty" />
-            <input class="input" type="number" step="0.01" min="0" value="${row.unit_cost}" data-pur-cost="${idx}" placeholder="Cost ₹" />
+            <input class="input" type="number" step="0.01" min="0.1" value="${row.qty}" data-pur-qty="${idx}" placeholder="${escapeHtml(t('qtyCol'))}" />
+            <input class="input" type="number" step="0.01" min="0" value="${row.unit_cost}" data-pur-cost="${idx}" placeholder="${escapeHtml(t('rateCol'))}" />
             <input class="input" type="number" step="1" min="0" value="${row.gst_rate}" data-pur-gst="${idx}" placeholder="GST%" />
             <button type="button" class="btn btn-danger btn-xs" data-pur-rm="${idx}">✕</button>
           </div>`
@@ -698,9 +687,9 @@ window.Modules = {
       }
       const grand = +(sub + gst).toFixed(2);
       document.getElementById('pur-total-box').innerHTML = `
-        <div class="totals-row"><span>Subtotal:</span><span>${fmtCurrency(sub)}</span></div>
-        <div class="totals-row"><span>GST:</span><span>${fmtCurrency(gst)}</span></div>
-        <div class="totals-row grand"><span>Total Bill:</span><span>${fmtCurrency(grand)}</span></div>
+        <div class="totals-row"><span>${escapeHtml(t('subtotal'))}:</span><span>${fmtCurrency(sub)}</span></div>
+        <div class="totals-row"><span>${escapeHtml(t('gstTotal'))}:</span><span>${fmtCurrency(gst)}</span></div>
+        <div class="totals-row grand"><span>${escapeHtml(t('totalBill'))}:</span><span>${fmtCurrency(grand)}</span></div>
       `;
 
       container.querySelectorAll('[data-pur-prod]').forEach((el) => {
@@ -797,17 +786,17 @@ window.Modules = {
     main.innerHTML = `
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">🏭 ${escapeHtml(t('navSuppliers'))}</h3>
-          <button id="add-sup-btn" class="btn btn-primary btn-sm">+ ${escapeHtml(t('addSupplier'))}</button>
+          <h3 class="card-title">${escapeHtml(t('navSuppliers'))}</h3>
+          <button id="add-sup-btn" class="btn btn-primary btn-pill btn-sm">+ ${escapeHtml(t('addSupplier'))}</button>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>${escapeHtml(t('supplier'))}</th>
-                <th>Contact</th>
-                <th>GSTIN</th>
-                <th>Address</th>
+                <th>${escapeHtml(t('contactCol'))}</th>
+                <th>${escapeHtml(t('gstinCol'))}</th>
+                <th>${escapeHtml(t('addressCol'))}</th>
                 <th class="text-right">${escapeHtml(t('balanceDue'))}</th>
                 <th>${escapeHtml(t('actions'))}</th>
               </tr>
@@ -821,11 +810,11 @@ window.Modules = {
                     <td>${escapeHtml(s.contact_person)}<span class="sub-mr">${escapeHtml(s.phone)}</span></td>
                     <td><code>${escapeHtml(s.gstin || '—')}</code></td>
                     <td>${escapeHtml(s.address || '—')}</td>
-                    <td class="text-right"><strong style="color:${s.balance_due > 0 ? '#dc2626' : '#059669'}">${fmtCurrency(s.balance_due)}</strong></td>
+                    <td class="text-right"><strong style="color:${s.balance_due > 0 ? 'var(--danger)' : 'var(--success)'}">${fmtCurrency(s.balance_due)}</strong></td>
                     <td>
                       <div style="display:flex;gap:5px">
-                        ${s.balance_due > 0 ? `<button class="btn btn-primary btn-xs" data-sup-pay="${s.id}">₹ Pay</button>` : ''}
-                        <button class="btn btn-outline btn-xs" data-sup-edit="${s.id}">Edit</button>
+                        ${s.balance_due > 0 ? `<button class="btn btn-primary btn-xs" data-sup-pay="${s.id}">₹ ${escapeHtml(t('payBtn'))}</button>` : ''}
+                        <button class="btn btn-subtle btn-xs" data-sup-edit="${s.id}">${escapeHtml(t('editBtn'))}</button>
                       </div>
                     </td>
                   </tr>`
@@ -840,40 +829,40 @@ window.Modules = {
     const openSupplierForm = (sup) => {
       const s = sup || { name: '', contact_person: '', phone: '', gstin: '', address: '', balance_due: 0, notes: '' };
       openModal(
-        sup ? 'Edit Supplier' : t('addSupplier'),
+        sup ? t('editSupplier') : t('addSupplier'),
         `
         <form id="sup-form" class="form-grid">
           <div class="field span-2">
-            <label>Dealer / Company Name *</label>
+            <label>${escapeHtml(t('dealerNameLabel'))}</label>
             <input name="name" value="${escapeHtml(s.name)}" required />
           </div>
           <div class="field">
-            <label>Contact Person</label>
+            <label>${escapeHtml(t('contactPersonLabel'))}</label>
             <input name="contact_person" value="${escapeHtml(s.contact_person)}" />
           </div>
           <div class="field">
-            <label>Phone</label>
+            <label>${escapeHtml(t('phoneLabel'))}</label>
             <input name="phone" value="${escapeHtml(s.phone)}" />
           </div>
           <div class="field">
-            <label>GSTIN</label>
+            <label>${escapeHtml(t('gstinCol'))}</label>
             <input name="gstin" value="${escapeHtml(s.gstin)}" />
           </div>
           ${
             !sup
-              ? `<div class="field"><label>Opening Balance Due (₹)</label><input name="balance_due" type="number" step="0.01" value="0" /></div>`
+              ? `<div class="field"><label>${escapeHtml(t('openingBalanceLabel'))}</label><input name="balance_due" type="number" step="0.01" value="0" /></div>`
               : ''
           }
           <div class="field span-2">
-            <label>Address</label>
+            <label>${escapeHtml(t('addressCol'))}</label>
             <input name="address" value="${escapeHtml(s.address)}" />
           </div>
           <div class="field span-2">
-            <label>Notes / Brands Supplied</label>
+            <label>${escapeHtml(t('notesBrandsLabel'))}</label>
             <input name="notes" value="${escapeHtml(s.notes)}" />
           </div>
           <div class="span-2" style="display:flex;justify-content:flex-end;gap:8px">
-            <button type="button" class="btn btn-outline" id="sup-cancel">${escapeHtml(t('cancel'))}</button>
+            <button type="button" class="btn btn-subtle" id="sup-cancel">${escapeHtml(t('cancel'))}</button>
             <button type="submit" class="btn btn-primary">${escapeHtml(t('save'))}</button>
           </div>
         </form>
@@ -906,13 +895,13 @@ window.Modules = {
           `${t('recordPayment')} — ${sup.name}`,
           `
           <form id="sup-pay-form" class="form-stack">
-            <div>Current Balance Due: <strong>${fmtCurrency(sup.balance_due)}</strong></div>
+            <div>${escapeHtml(t('currentBalanceDue'))}: <strong>${fmtCurrency(sup.balance_due)}</strong></div>
             <div class="field">
-              <label>Payment Amount (₹)</label>
+              <label>${escapeHtml(t('paymentAmountLabel'))}</label>
               <input name="amount" type="number" step="0.01" min="1" max="${sup.balance_due}" value="${sup.balance_due}" required />
             </div>
             <div style="display:flex;justify-content:flex-end;gap:8px">
-              <button type="button" class="btn btn-outline" id="sp-cancel">${escapeHtml(t('cancel'))}</button>
+              <button type="button" class="btn btn-subtle" id="sp-cancel">${escapeHtml(t('cancel'))}</button>
               <button type="submit" class="btn btn-primary">${escapeHtml(t('save'))}</button>
             </div>
           </form>`
@@ -941,37 +930,50 @@ window.Modules = {
 
     main.innerHTML = `
       <div class="kpi-grid">
-        <div class="kpi-card info">
-          <div class="kpi-label">Total Sales Revenue (${s.bill_count} bills)</div>
-          <div class="kpi-value">${fmtCurrency(s.total_sales)}</div>
-          <div class="kpi-sub">GST Collected: ${fmtCurrency(s.total_gst_collected)}</div>
-        </div>
-        <div class="kpi-card success">
-          <div class="kpi-label">Gross Profit (Est.)</div>
-          <div class="kpi-value">${fmtCurrency(s.gross_profit)}</div>
-          <div class="kpi-sub">COGS: ${fmtCurrency(s.total_cogs)}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Total Purchases (${s.purchase_count} bills)</div>
-          <div class="kpi-value">${fmtCurrency(s.total_purchases)}</div>
-          <div class="kpi-sub">Input GST: ${fmtCurrency(s.input_gst)}</div>
-        </div>
-        <div class="kpi-card warn">
-          <div class="kpi-label">${escapeHtml(t('customerDue'))}</div>
-          <div class="kpi-value">${fmtCurrency(s.customer_credit_due)}</div>
-          <div class="kpi-sub">Collected: ${fmtCurrency(s.total_collected)}</div>
-        </div>
+        ${kpiCard({
+          label: `${t('totalSalesRevenue')} (${s.bill_count})`,
+          value: fmtCurrency(s.total_sales),
+          sub: `${t('gstCollected')}: ${fmtCurrency(s.total_gst_collected)}`,
+          icon: SVG_ICONS.sales,
+          tone: 'blue',
+        })}
+        ${kpiCard({
+          label: t('grossProfitEst'),
+          value: fmtCurrency(s.gross_profit),
+          sub: `${t('cogsLabel')}: ${fmtCurrency(s.total_cogs)}`,
+          icon: SVG_ICONS.reports,
+          tone: 'green',
+        })}
+        ${kpiCard({
+          label: `${t('totalPurchasesLabel')} (${s.purchase_count})`,
+          value: fmtCurrency(s.total_purchases),
+          sub: `${t('inputGst')}: ${fmtCurrency(s.input_gst)}`,
+          icon: SVG_ICONS.purchases,
+          tone: 'pink',
+        })}
+        ${kpiCard({
+          label: t('customerDue'),
+          value: fmtCurrency(s.customer_credit_due),
+          sub: `${t('collectedLabel')}: ${fmtCurrency(s.total_collected)}`,
+          icon: SVG_ICONS.rupee,
+          tone: 'red',
+        })}
       </div>
 
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">Top Selling Products</h3>
+            <h3 class="card-title">${escapeHtml(t('topSellingProducts'))}</h3>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Product</th><th class="text-right">Qty Sold</th><th class="text-right">Revenue</th><th class="text-right">Profit</th></tr>
+                <tr>
+                  <th>${escapeHtml(t('productName'))}</th>
+                  <th class="text-right">${escapeHtml(t('qtySoldCol'))}</th>
+                  <th class="text-right">${escapeHtml(t('revenueCol'))}</th>
+                  <th class="text-right">${escapeHtml(t('profitCol'))}</th>
+                </tr>
               </thead>
               <tbody>
                 ${data.top_products
@@ -981,7 +983,7 @@ window.Modules = {
                       <td><strong>${escapeHtml(p.product_name)}</strong></td>
                       <td class="text-right">${p.total_qty} ${escapeHtml(p.unit)}</td>
                       <td class="text-right">${fmtCurrency(p.revenue)}</td>
-                      <td class="text-right" style="color:#059669"><strong>${fmtCurrency(p.profit)}</strong></td>
+                      <td class="text-right" style="color:var(--success)"><strong>${fmtCurrency(p.profit)}</strong></td>
                     </tr>`
                   )
                   .join('')}
@@ -992,12 +994,17 @@ window.Modules = {
 
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">Stock Valuation by Category</h3>
+            <h3 class="card-title">${escapeHtml(t('stockValuationCat'))}</h3>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Category</th><th class="text-right">SKUs</th><th class="text-right">Cost Value</th><th class="text-right">Retail Value</th></tr>
+                <tr>
+                  <th>${escapeHtml(t('category'))}</th>
+                  <th class="text-right">${escapeHtml(t('skusCol'))}</th>
+                  <th class="text-right">${escapeHtml(t('costValueCol'))}</th>
+                  <th class="text-right">${escapeHtml(t('retailValueCol'))}</th>
+                </tr>
               </thead>
               <tbody>
                 ${data.stock_valuation
@@ -1020,12 +1027,19 @@ window.Modules = {
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">${escapeHtml(t('recentMoves'))}</h3>
-          <button id="rep-csv-btn" class="btn btn-outline btn-sm">⬇ ${escapeHtml(t('exportCsv'))}</button>
+          <button id="rep-csv-btn" class="btn btn-subtle btn-sm">⬇ ${escapeHtml(t('exportCsv'))}</button>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Date/Time</th><th>Product</th><th>Type</th><th class="text-right">Change</th><th class="text-right">Balance</th><th>Note</th></tr>
+              <tr>
+                <th>${escapeHtml(t('dateTimeCol'))}</th>
+                <th>${escapeHtml(t('productName'))}</th>
+                <th>${escapeHtml(t('typeCol'))}</th>
+                <th class="text-right">${escapeHtml(t('changeCol'))}</th>
+                <th class="text-right">${escapeHtml(t('balanceCol'))}</th>
+                <th>${escapeHtml(t('noteCol'))}</th>
+              </tr>
             </thead>
             <tbody>
               ${data.movements
@@ -1065,44 +1079,52 @@ window.Modules = {
     main.innerHTML = `
       <div class="grid-2">
         <div class="card">
-          <div class="card-header"><h3 class="card-title">🏪 Shop Profile &amp; GST Settings</h3></div>
+          <div class="card-header"><h3 class="card-title">${escapeHtml(t('shopProfileTitle'))}</h3></div>
           <div class="card-body">
             <form id="settings-form" class="form-stack">
-              <div class="field"><label>Shop Name (English)</label><input name="shop_name" value="${escapeHtml(st.shop_name || '')}" required /></div>
-              <div class="field"><label>Shop Name (मराठी)</label><input name="shop_name_mr" value="${escapeHtml(st.shop_name_mr || '')}" /></div>
-              <div class="field"><label>Phone / WhatsApp</label><input name="phone" value="${escapeHtml(st.phone || '')}" /></div>
-              <div class="field"><label>GSTIN</label><input name="gstin" value="${escapeHtml(st.gstin || '')}" /></div>
-              <div class="field"><label>Address</label><input name="address" value="${escapeHtml(st.address || '')}" /></div>
-              <div class="field"><label>Invoice Prefix</label><input name="invoice_prefix" value="${escapeHtml(st.invoice_prefix || 'LE-2026-')}" /></div>
-              <button type="submit" class="btn btn-primary">${escapeHtml(t('save'))}</button>
+              <div class="field"><label>${escapeHtml(t('shopNameEnLabel'))}</label><input name="shop_name" value="${escapeHtml(st.shop_name || '')}" required /></div>
+              <div class="field"><label>${escapeHtml(t('shopNameMrLabel'))}</label><input name="shop_name_mr" value="${escapeHtml(st.shop_name_mr || '')}" /></div>
+              <div class="field"><label>${escapeHtml(t('phoneWhatsappLabel'))}</label><input name="phone" value="${escapeHtml(st.phone || '')}" /></div>
+              <div class="field"><label>${escapeHtml(t('gstinCol'))}</label><input name="gstin" value="${escapeHtml(st.gstin || '')}" /></div>
+              <div class="field"><label>${escapeHtml(t('addressCol'))}</label><input name="address" value="${escapeHtml(st.address || '')}" /></div>
+              <div class="field"><label>${escapeHtml(t('invoicePrefixLabel'))}</label><input name="invoice_prefix" value="${escapeHtml(st.invoice_prefix || 'LE-2026-')}" /></div>
+              <button type="submit" class="btn btn-primary btn-pill">${escapeHtml(t('save'))}</button>
             </form>
           </div>
         </div>
 
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">👥 Staff &amp; Owner Accounts</h3>
-            <button id="add-user-btn" class="btn btn-primary btn-xs">+ Add Staff</button>
+            <h3 class="card-title">${escapeHtml(t('staffAccountsTitle'))}</h3>
+            <button id="add-user-btn" class="btn btn-primary btn-pill btn-xs">+ ${escapeHtml(t('addStaffBtn'))}</button>
           </div>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+              <thead>
+                <tr>
+                  <th>${escapeHtml(t('nameCol'))}</th>
+                  <th>${escapeHtml(t('usernameCol'))}</th>
+                  <th>${escapeHtml(t('roleCol'))}</th>
+                  <th>${escapeHtml(t('statusCol'))}</th>
+                  <th>${escapeHtml(t('actionCol'))}</th>
+                </tr>
+              </thead>
               <tbody>
                 ${users
                   .map(
                     (u) => `
                     <tr>
-                      <td><strong>${escapeHtml(u.full_name)}</strong></td>
+                      <td><strong>${escapeHtml(formatUserDisplayName(u))}</strong></td>
                       <td><code>${escapeHtml(u.username)}</code></td>
-                      <td><span class="badge ${u.role === 'owner' ? 'badge-warning' : 'badge-info'}">${escapeHtml(u.role)}</span></td>
-                      <td><span class="badge ${u.active ? 'badge-success' : 'badge-danger'}">${u.active ? 'Active' : 'Disabled'}</span></td>
+                      <td><span class="badge ${u.role === 'owner' ? 'badge-warning' : 'badge-info'}">${escapeHtml(u.role === 'owner' ? t('ownerRole') : t('staffRole'))}</span></td>
+                      <td><span class="badge ${u.active ? 'badge-success' : 'badge-danger'}">${escapeHtml(u.active ? t('activeStatus') : t('disabledStatus'))}</span></td>
                       <td>
                         <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
-                          <button class="btn btn-outline btn-xs" data-reset-pw="${u.id}" data-uname="${escapeHtml(u.username)}">🔑 Password</button>
+                          <button class="btn btn-subtle btn-xs" data-reset-pw="${u.id}" data-uname="${escapeHtml(u.username)}">${escapeHtml(t('passwordBtn'))}</button>
                           ${
                             u.id !== state.user.id
-                              ? `<button class="btn btn-outline btn-xs" data-toggle-user="${u.id}" data-next="${u.active ? 0 : 1}">${u.active ? 'Disable' : 'Enable'}</button>`
-                              : '<span class="sub-mr">You</span>'
+                              ? `<button class="btn btn-subtle btn-xs" data-toggle-user="${u.id}" data-next="${u.active ? 0 : 1}">${escapeHtml(u.active ? t('disableBtn') : t('enableBtn'))}</button>`
+                              : `<span class="sub-mr">${escapeHtml(t('youLabel'))}</span>`
                           }
                         </div>
                       </td>
@@ -1117,13 +1139,11 @@ window.Modules = {
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">💾 Database Backup (Google Drive / Pendrive)</h3>
-          <button id="download-backup-btn" class="btn btn-primary btn-sm">⬇ Download Backup</button>
+          <h3 class="card-title">${escapeHtml(t('backupTitle'))}</h3>
+          <button id="download-backup-btn" class="btn btn-primary btn-pill btn-sm">⬇ ${escapeHtml(t('downloadBackupBtn'))}</button>
         </div>
         <div class="card-body">
-          <p style="margin:0;color:#475569;font-size:0.9rem">
-            Download a safe backup of your complete shop database (<code>.db</code> locally or <code>.json</code> on Turso cloud) and save it to your Google Drive folder or pendrive.
-          </p>
+          <p style="margin:0;color:var(--text-muted);font-size:0.9rem">${escapeHtml(t('backupDesc'))}</p>
         </div>
       </div>
     `;
@@ -1161,15 +1181,15 @@ window.Modules = {
         const uid = btn.dataset.resetPw;
         const uname = btn.dataset.uname;
         openModal(
-          `Change Password — ${uname}`,
+          `${t('changePasswordTitle')} — ${uname}`,
           `
           <form id="pw-reset-form" class="form-stack">
             <div class="field">
-              <label>New Password *</label>
-              <input name="password" type="password" minlength="4" required placeholder="Enter new password" />
+              <label>${escapeHtml(t('newPasswordLabel'))}</label>
+              <input name="password" type="password" minlength="4" required />
             </div>
             <div style="display:flex;justify-content:flex-end;gap:8px">
-              <button type="button" class="btn btn-outline" id="pw-cancel">${escapeHtml(t('cancel'))}</button>
+              <button type="button" class="btn btn-subtle" id="pw-cancel">${escapeHtml(t('cancel'))}</button>
               <button type="submit" class="btn btn-primary">${escapeHtml(t('save'))}</button>
             </div>
           </form>`
@@ -1191,26 +1211,26 @@ window.Modules = {
 
     document.getElementById('download-backup-btn').addEventListener('click', () => {
       window.location.href = '/api/backup';
-      toast('Downloading database backup...', 'success');
+      toast('Downloading backup...', 'success');
     });
 
     document.getElementById('add-user-btn').addEventListener('click', () => {
       openModal(
-        'Add Staff / Owner Account',
+        t('addAccountTitle'),
         `
         <form id="new-user-form" class="form-stack">
-          <div class="field"><label>Full Name *</label><input name="full_name" required placeholder="e.g. Mahesh Shinde" /></div>
-          <div class="field"><label>Username *</label><input name="username" required placeholder="e.g. mahesh" /></div>
-          <div class="field"><label>Password *</label><input name="password" type="password" required /></div>
+          <div class="field"><label>${escapeHtml(t('fullNameLabel'))}</label><input name="full_name" required /></div>
+          <div class="field"><label>${escapeHtml(t('usernameCol'))} *</label><input name="username" required /></div>
+          <div class="field"><label>${escapeHtml(t('password'))} *</label><input name="password" type="password" required /></div>
           <div class="field">
-            <label>Role</label>
+            <label>${escapeHtml(t('roleCol'))}</label>
             <select name="role">
-              <option value="staff">Counter Staff (Billing, Stock Check, Purchases)</option>
-              <option value="owner">Owner (Full Access + Profit &amp; Settings)</option>
+              <option value="staff">${escapeHtml(t('staffRole'))}</option>
+              <option value="owner">${escapeHtml(t('ownerRole'))}</option>
             </select>
           </div>
           <div style="display:flex;justify-content:flex-end;gap:8px">
-            <button type="button" class="btn btn-outline" id="nu-cancel">${escapeHtml(t('cancel'))}</button>
+            <button type="button" class="btn btn-subtle" id="nu-cancel">${escapeHtml(t('cancel'))}</button>
             <button type="submit" class="btn btn-primary">${escapeHtml(t('save'))}</button>
           </div>
         </form>

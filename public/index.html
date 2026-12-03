@@ -10,16 +10,17 @@
 <body>
   <!-- LOGIN VIEW -->
   <div id="login-view" class="login-screen hidden">
+    <div class="login-ambient" aria-hidden="true"></div>
     <div class="login-card">
       <div class="login-brand-centered">
         <img src="/logo.jpg" alt="Laxmi Electricals" class="login-logo-img" />
-        <p class="marathi-sub">लक्ष्मी इलेक्ट्रिकल्स • इन्व्हेंटरी आणि बिलिंग पोर्टल</p>
+        <p class="marathi-sub" id="login-subtitle">Inventory &amp; Billing Portal</p>
       </div>
 
-      <div class="lang-pills-row">
-        <button type="button" class="lang-pill" data-lang="bi">EN + मराठी</button>
-        <button type="button" class="lang-pill" data-lang="en">English</button>
-        <button type="button" class="lang-pill" data-lang="mr">मराठी</button>
+      <div class="segmented-control lang-segmented">
+        <button type="button" class="seg-btn lang-pill" data-lang="bi">EN + मराठी</button>
+        <button type="button" class="seg-btn lang-pill" data-lang="en">English</button>
+        <button type="button" class="seg-btn lang-pill" data-lang="mr">मराठी</button>
       </div>
 
       <form id="login-form" class="form-stack">
@@ -38,11 +39,11 @@
       <div id="demo-login-box" class="demo-box">
         <div class="demo-title" data-i18n="quickDemo">Quick Login (Demo)</div>
         <div class="demo-buttons">
-          <button type="button" class="btn btn-outline btn-sm" id="fill-owner-btn">
-            👑 Owner (मालक): <code>owner / laxmi123</code>
+          <button type="button" class="btn btn-subtle btn-sm" id="fill-owner-btn">
+            <span data-i18n="ownerRole">Owner</span>: <code>owner / laxmi123</code>
           </button>
-          <button type="button" class="btn btn-outline btn-sm" id="fill-staff-btn">
-            🧾 Staff (कर्मचारी): <code>staff / staff123</code>
+          <button type="button" class="btn btn-subtle btn-sm" id="fill-staff-btn">
+            <span data-i18n="staffRole">Counter Staff</span>: <code>staff / staff123</code>
           </button>
         </div>
       </div>
@@ -58,11 +59,12 @@
         </div>
         <div class="brand-text">
           <div class="brand-name" id="sidebar-shop-name">Laxmi Electricals</div>
-          <div class="brand-sub" id="sidebar-shop-sub">लक्ष्मी इलेक्ट्रिकल्स</div>
+          <div class="brand-sub" id="sidebar-shop-sub">Inventory &amp; Billing</div>
         </div>
         <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close menu">✕</button>
       </div>
 
+      <div class="sidebar-section-label" data-i18n="workspaceLabel">WORKSPACE</div>
       <nav id="sidebar-nav" class="sidebar-nav"></nav>
 
       <div class="sidebar-footer">
@@ -73,7 +75,7 @@
             <div class="user-role" id="user-role-badge">owner</div>
           </div>
         </div>
-        <button id="logout-btn" class="btn btn-ghost btn-sm btn-block" data-i18n="logout">Logout</button>
+        <button id="logout-btn" class="btn btn-subtle btn-sm btn-block" data-i18n="logout">Logout</button>
       </div>
     </aside>
 
@@ -81,23 +83,32 @@
       <header class="topbar">
         <div class="topbar-left">
           <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open menu">☰</button>
-          <h2 id="page-title" class="page-title">Dashboard</h2>
+          <div class="min-w-0">
+            <div class="breadcrumb-tag" id="topbar-brand-tag">LAXMI ELECTRICALS</div>
+            <h2 id="page-title" class="page-title">Dashboard</h2>
+          </div>
         </div>
         <div class="topbar-actions">
-          <div class="lang-switch" role="group" aria-label="Language">
-            <button type="button" class="lang-btn" data-lang="bi">EN+मर</button>
-            <button type="button" class="lang-btn" data-lang="en">EN</button>
-            <button type="button" class="lang-btn" data-lang="mr">मराठी</button>
+          <div class="segmented-control lang-switch" role="group" aria-label="Language">
+            <button type="button" class="seg-btn lang-btn" data-lang="bi">EN+मर</button>
+            <button type="button" class="seg-btn lang-btn" data-lang="en">EN</button>
+            <button type="button" class="seg-btn lang-btn" data-lang="mr">मराठी</button>
           </div>
-          <button id="quick-bill-btn" class="btn btn-primary btn-sm">+ <span data-i18n="navPos">New Bill</span></button>
+          <button id="quick-bill-btn" class="btn btn-primary btn-pill btn-sm">
+            <span>+</span>
+            <span data-i18n="navPos">New Bill</span>
+          </button>
         </div>
       </header>
 
       <main id="main-content" class="main-content"></main>
     </div>
+
+    <!-- iOS-style Mobile Bottom Tab Bar -->
+    <nav id="mobile-tabbar" class="mobile-tabbar"></nav>
   </div>
 
-  <!-- MODAL OVERLAY -->
+  <!-- SHEET MODAL -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
     <div id="modal-dialog" class="modal-dialog">
       <div class="modal-header">
@@ -111,7 +122,7 @@
   <!-- TOASTS -->
   <div id="toast-container" class="toast-container"></div>
 
-  <!-- PRINTABLE INVOICE CONTAINER -->
+  <!-- PRINTABLE INVOICE -->
   <div id="print-area" class="print-area"></div>
 
   <script src="/i18n.js"></script>

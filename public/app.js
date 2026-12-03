@@ -20,6 +20,19 @@ const CATEGORIES = [
 
 const UNITS = ['pcs', 'meter', 'coil', 'box', 'set', 'kg', 'roll'];
 
+const SVG_ICONS = {
+  dashboard: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
+  pos: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-3-2-2.5 2-2.5-2-2.5 2L7 19l-3 2V3z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  inventory: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
+  sales: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+  purchases: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
+  suppliers: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01"/></svg>',
+  reports: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+  settings: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  alert: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  rupee: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-10"/></svg>',
+};
+
 function fmtCurrency(val) {
   if (val === null || val === undefined) return '—';
   return '₹' + Number(val).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -31,6 +44,43 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+// Respects strict EN / MR / Bilingual product naming
+function renderProductTitle(nameEn, nameMr, extraSub = '') {
+  const lang = window.I18N.lang;
+  if (lang === 'en') {
+    return `<strong>${escapeHtml(nameEn)}</strong>${extraSub ? `<span class="sub-mr">${escapeHtml(extraSub)}</span>` : ''}`;
+  }
+  if (lang === 'mr') {
+    const primary = nameMr || nameEn;
+    return `<strong>${escapeHtml(primary)}</strong>${extraSub ? `<span class="sub-mr">${escapeHtml(extraSub)}</span>` : ''}`;
+  }
+  return `<strong>${escapeHtml(nameEn)}</strong>${nameMr ? `<span class="sub-mr">${escapeHtml(nameMr)}</span>` : ''}${extraSub ? `<span class="sub-mr">${escapeHtml(extraSub)}</span>` : ''}`;
+}
+
+function getShopBrandPair() {
+  const lang = window.I18N.lang;
+  const enName = state.settings.shop_name || 'Laxmi Electricals';
+  const mrName = state.settings.shop_name_mr || 'लक्ष्मी इलेक्ट्रिकल्स';
+  if (lang === 'en') {
+    return { primary: enName, secondary: t('portalSubtitle', 'en'), tag: enName.toUpperCase() };
+  }
+  if (lang === 'mr') {
+    return { primary: mrName, secondary: t('portalSubtitle', 'mr'), tag: mrName };
+  }
+  return { primary: enName, secondary: mrName, tag: `${enName.toUpperCase()} • ${mrName}` };
+}
+
+function formatUserDisplayName(user) {
+  if (!user) return '';
+  if (user.username === 'owner' || String(user.full_name || '').startsWith('Shop Owner')) {
+    return t('ownerDisplayName');
+  }
+  if (user.username === 'staff' || String(user.full_name || '').startsWith('Counter Staff')) {
+    return t('staffDisplayName');
+  }
+  return user.full_name;
 }
 
 function toast(message, type = 'info') {
@@ -85,6 +135,20 @@ function applyStaticI18n() {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n);
   });
+  const unameInput = document.getElementById('login-username');
+  if (unameInput) unameInput.placeholder = t('usernamePlaceholder');
+
+  const loginSub = document.getElementById('login-subtitle');
+  if (loginSub) {
+    const lang = window.I18N.lang;
+    loginSub.textContent =
+      lang === 'en'
+        ? 'Inventory & Billing Portal'
+        : lang === 'mr'
+          ? 'लक्ष्मी इलेक्ट्रिकल्स • इन्व्हेंटरी आणि बिलिंग पोर्टल'
+          : 'लक्ष्मी इलेक्ट्रिकल्स • Inventory & Billing Portal';
+  }
+
   document.querySelectorAll('.lang-btn, .lang-pill').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.lang === window.I18N.lang);
   });
@@ -92,17 +156,17 @@ function applyStaticI18n() {
 
 function getNavItems() {
   const items = [
-    { id: 'dashboard', icon: '📊', labelKey: 'navDashboard' },
-    { id: 'pos', icon: '🧾', labelKey: 'navPos' },
-    { id: 'inventory', icon: '📦', labelKey: 'navInventory' },
-    { id: 'sales', icon: '📑', labelKey: 'navSales' },
-    { id: 'purchases', icon: '🚚', labelKey: 'navPurchases' },
-    { id: 'suppliers', icon: '🏭', labelKey: 'navSuppliers' },
+    { id: 'dashboard', icon: SVG_ICONS.dashboard, labelKey: 'navDashboard', shortKey: 'tabHome' },
+    { id: 'pos', icon: SVG_ICONS.pos, labelKey: 'navPos', shortKey: 'tabBill' },
+    { id: 'inventory', icon: SVG_ICONS.inventory, labelKey: 'navInventory', shortKey: 'tabStock' },
+    { id: 'sales', icon: SVG_ICONS.sales, labelKey: 'navSales', shortKey: 'tabSales' },
+    { id: 'purchases', icon: SVG_ICONS.purchases, labelKey: 'navPurchases', shortKey: 'navPurchases' },
+    { id: 'suppliers', icon: SVG_ICONS.suppliers, labelKey: 'navSuppliers', shortKey: 'navSuppliers' },
   ];
   if (state.user?.role === 'owner') {
     items.push(
-      { id: 'reports', icon: '📈', labelKey: 'navReports' },
-      { id: 'settings', icon: '⚙️', labelKey: 'navSettings' }
+      { id: 'reports', icon: SVG_ICONS.reports, labelKey: 'navReports', shortKey: 'navReports' },
+      { id: 'settings', icon: SVG_ICONS.settings, labelKey: 'navSettings', shortKey: 'navSettings' }
     );
   }
   return items;
@@ -115,7 +179,7 @@ function renderSidebar() {
     .map(
       (item) => `
       <button type="button" class="nav-item ${state.route === item.id ? 'active' : ''}" data-route="${item.id}">
-        <span class="nav-icon">${item.icon}</span>
+        ${item.icon}
         <span>${escapeHtml(t(item.labelKey))}</span>
       </button>`
     )
@@ -128,13 +192,34 @@ function renderSidebar() {
     });
   });
 
-  if (state.settings.shop_name) {
-    document.getElementById('sidebar-shop-name').textContent = state.settings.shop_name;
-    document.getElementById('sidebar-shop-sub').textContent = state.settings.shop_name_mr || 'लक्ष्मी इलेक्ट्रिकल्स';
+  // Render iOS mobile bottom tab bar with strict EN / MR / BI labels
+  const tabbar = document.getElementById('mobile-tabbar');
+  if (tabbar) {
+    const mobileTabs = items.slice(0, 4);
+    tabbar.innerHTML = mobileTabs
+      .map(
+        (item) => `
+        <button type="button" class="tab-btn ${state.route === item.id ? 'active' : ''}" data-tab-route="${item.id}">
+          ${item.icon}
+          <span>${escapeHtml(t(item.shortKey))}</span>
+        </button>`
+      )
+      .join('');
+    tabbar.querySelectorAll('[data-tab-route]').forEach((btn) => {
+      btn.addEventListener('click', () => navigate(btn.dataset.tabRoute));
+    });
   }
+
+  const brand = getShopBrandPair();
+  document.getElementById('sidebar-shop-name').textContent = brand.primary;
+  document.getElementById('sidebar-shop-sub').textContent = brand.secondary;
+  const tagEl = document.getElementById('topbar-brand-tag');
+  if (tagEl) tagEl.textContent = brand.tag;
+
   if (state.user) {
-    document.getElementById('user-fullname').textContent = state.user.full_name;
-    document.getElementById('user-avatar').textContent = state.user.full_name.charAt(0).toUpperCase();
+    const displayName = formatUserDisplayName(state.user);
+    document.getElementById('user-fullname').textContent = displayName;
+    document.getElementById('user-avatar').textContent = displayName.charAt(0).toUpperCase();
     document.getElementById('user-role-badge').textContent =
       state.user.role === 'owner' ? t('ownerRole') : t('staffRole');
   }
@@ -149,7 +234,7 @@ async function navigate(route) {
   document.getElementById('page-title').textContent = currentNav ? t(currentNav.labelKey) : '';
 
   const main = document.getElementById('main-content');
-  main.innerHTML = `<div class="card"><div class="card-body">Loading...</div></div>`;
+  main.innerHTML = `<div class="card"><div class="card-body" style="color:var(--text-muted)">${escapeHtml(t('loading'))}</div></div>`;
 
   try {
     if (state.route === 'dashboard') await renderDashboard();
@@ -165,6 +250,19 @@ async function navigate(route) {
   }
 }
 
+function kpiCard({ label, value, sub, icon, tone = 'pink' }) {
+  return `
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-label">${escapeHtml(label)}</div>
+        <div class="kpi-squircle ${tone}">${icon}</div>
+      </div>
+      <div class="kpi-value">${value}</div>
+      <div class="kpi-sub">${escapeHtml(sub)}</div>
+    </div>
+  `;
+}
+
 async function renderDashboard() {
   const data = await api('/api/dashboard');
   const k = data.kpis;
@@ -174,45 +272,65 @@ async function renderDashboard() {
 
   const main = document.getElementById('main-content');
   main.innerHTML = `
+    <div class="mobile-hero-card">
+      <div class="mobile-hero-label">${escapeHtml(t('todaySales'))}</div>
+      <div class="mobile-hero-value">${fmtCurrency(k.today_sales_total)}</div>
+      <div class="mobile-hero-sub">${escapeHtml(t('monthSales'))}: ${fmtCurrency(k.month_sales_total)} • ${k.today_sales_count} ${escapeHtml(t('billsTodaySuffix'))}</div>
+    </div>
+
     <div class="kpi-grid">
-      <div class="kpi-card success">
-        <div class="kpi-label">${escapeHtml(t('todaySales'))}</div>
-        <div class="kpi-value">${fmtCurrency(k.today_sales_total)}</div>
-        <div class="kpi-sub">${k.today_sales_count} bills today</div>
-      </div>
-      <div class="kpi-card info">
-        <div class="kpi-label">${escapeHtml(t('monthSales'))}</div>
-        <div class="kpi-value">${fmtCurrency(k.month_sales_total)}</div>
-        <div class="kpi-sub">${escapeHtml(t('customerDue'))}: ${fmtCurrency(k.month_credit_due)}</div>
-      </div>
+      ${kpiCard({
+        label: t('todaySales'),
+        value: fmtCurrency(k.today_sales_total),
+        sub: `${k.today_sales_count} ${t('billsTodaySuffix')}`,
+        icon: SVG_ICONS.rupee,
+        tone: 'green',
+      })}
+      ${kpiCard({
+        label: t('monthSales'),
+        value: fmtCurrency(k.month_sales_total),
+        sub: `${t('customerDue')}: ${fmtCurrency(k.month_credit_due)}`,
+        icon: SVG_ICONS.sales,
+        tone: 'blue',
+      })}
       ${
         isOwner
-          ? `<div class="kpi-card success">
-              <div class="kpi-label">${escapeHtml(t('monthProfit'))}</div>
-              <div class="kpi-value">${fmtCurrency(k.month_gross_profit)}</div>
-              <div class="kpi-sub">Stock Cost: ${fmtCurrency(k.stock_cost_value)}</div>
-            </div>`
-          : `<div class="kpi-card info">
-              <div class="kpi-label">${escapeHtml(t('stockValue'))}</div>
-              <div class="kpi-value">${fmtCurrency(k.stock_retail_value)}</div>
-              <div class="kpi-sub">${k.total_products} active items</div>
-            </div>`
+          ? kpiCard({
+              label: t('monthProfit'),
+              value: fmtCurrency(k.month_gross_profit),
+              sub: `${t('stockCostPrefix')}: ${fmtCurrency(k.stock_cost_value)}`,
+              icon: SVG_ICONS.reports,
+              tone: 'green',
+            })
+          : kpiCard({
+              label: t('stockValue'),
+              value: fmtCurrency(k.stock_retail_value),
+              sub: `${k.total_products} ${t('activeItemsSuffix')}`,
+              icon: SVG_ICONS.inventory,
+              tone: 'blue',
+            })
       }
-      <div class="kpi-card ${k.low_stock_count + k.out_of_stock_count > 0 ? 'warn' : ''}">
-        <div class="kpi-label">${escapeHtml(t('lowStock'))}</div>
-        <div class="kpi-value">${k.low_stock_count + k.out_of_stock_count}</div>
-        <div class="kpi-sub">${k.low_stock_count} low • ${k.out_of_stock_count} out of stock</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">${escapeHtml(t('totalProducts'))}</div>
-        <div class="kpi-value">${k.total_products}</div>
-        <div class="kpi-sub">Retail Value: ${fmtCurrency(k.stock_retail_value)}</div>
-      </div>
-      <div class="kpi-card ${k.supplier_due > 0 ? 'danger' : ''}">
-        <div class="kpi-label">${escapeHtml(t('supplierDue'))}</div>
-        <div class="kpi-value">${fmtCurrency(k.supplier_due)}</div>
-        <div class="kpi-sub">Month Purchases: ${fmtCurrency(k.month_purchases_total)}</div>
-      </div>
+      ${kpiCard({
+        label: t('lowStock'),
+        value: String(k.low_stock_count + k.out_of_stock_count),
+        sub: `${k.low_stock_count} ${t('lowLabel')} • ${k.out_of_stock_count} ${t('outLabel')}`,
+        icon: SVG_ICONS.alert,
+        tone: 'pink',
+      })}
+      ${kpiCard({
+        label: t('totalProducts'),
+        value: String(k.total_products),
+        sub: `${t('retailValuePrefix')}: ${fmtCurrency(k.stock_retail_value)}`,
+        icon: SVG_ICONS.inventory,
+        tone: 'blue',
+      })}
+      ${kpiCard({
+        label: t('supplierDue'),
+        value: fmtCurrency(k.supplier_due),
+        sub: `${t('monthPurchasesPrefix')}: ${fmtCurrency(k.month_purchases_total)}`,
+        icon: SVG_ICONS.purchases,
+        tone: k.supplier_due > 0 ? 'red' : 'green',
+      })}
     </div>
 
     <div class="grid-2">
@@ -220,8 +338,8 @@ async function renderDashboard() {
         <div class="card-header">
           <h3 class="card-title">${escapeHtml(t('salesVsPurchase'))}</h3>
           <div class="chart-legend">
-            <span><span class="legend-dot" style="background:#be185d"></span>Sales</span>
-            <span><span class="legend-dot" style="background:#334155"></span>Purchases</span>
+            <span><span class="legend-dot" style="background:#be185d"></span>${escapeHtml(t('salesLegend'))}</span>
+            <span><span class="legend-dot" style="background:#8e8e93"></span>${escapeHtml(t('purchasesLegend'))}</span>
           </div>
         </div>
         <div class="card-body">
@@ -231,10 +349,10 @@ async function renderDashboard() {
                 const sh = Math.round((d.sales / maxDayVal) * 130);
                 const ph = Math.round((d.purchases / maxDayVal) * 130);
                 return `
-                  <div class="chart-col" title="${d.label}: Sales ${fmtCurrency(d.sales)} | Purchases ${fmtCurrency(d.purchases)}">
+                  <div class="chart-col" title="${d.label}: ${fmtCurrency(d.sales)} | ${fmtCurrency(d.purchases)}">
                     <div class="chart-pair">
-                      <div class="bar bar-sales" style="height:${Math.max(3, sh)}px"></div>
-                      <div class="bar bar-purchase" style="height:${Math.max(3, ph)}px"></div>
+                      <div class="bar bar-sales" style="height:${Math.max(4, sh)}px"></div>
+                      <div class="bar bar-purchase" style="height:${Math.max(4, ph)}px"></div>
                     </div>
                     <div class="chart-label">${escapeHtml(d.label)}</div>
                   </div>`;
@@ -271,8 +389,8 @@ async function renderDashboard() {
     <div class="grid-2">
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">⚠️ ${escapeHtml(t('lowStockList'))}</h3>
-          <button class="btn btn-outline btn-xs" id="dash-go-lowstock">View All</button>
+          <h3 class="card-title">${escapeHtml(t('lowStockList'))}</h3>
+          <button class="btn btn-subtle btn-xs" id="dash-go-lowstock">${escapeHtml(t('viewAll'))}</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -280,25 +398,22 @@ async function renderDashboard() {
               <tr>
                 <th>${escapeHtml(t('productName'))}</th>
                 <th>${escapeHtml(t('rackLocation'))}</th>
-                <th class="text-right">${escapeHtml(t('stockQty'))}</th>
+                <th class="text-right">${escapeHtml(t('quantity'))}</th>
               </tr>
             </thead>
             <tbody>
               ${
                 data.low_stock_items.length === 0
-                  ? `<tr><td colspan="3">All items sufficiently stocked!</td></tr>`
+                  ? `<tr><td colspan="3">${escapeHtml(t('allItemsStocked'))}</td></tr>`
                   : data.low_stock_items
                       .map(
                         (it) => `
                         <tr>
-                          <td>
-                            <strong>${escapeHtml(it.name)}</strong>
-                            ${it.name_mr ? `<span class="sub-mr">${escapeHtml(it.name_mr)}</span>` : ''}
-                          </td>
+                          <td>${renderProductTitle(it.name, it.name_mr)}</td>
                           <td>${escapeHtml(it.rack_location || '—')}</td>
                           <td class="text-right">
                             <span class="badge ${it.stock_qty <= 0 ? 'badge-danger' : 'badge-warning'}">
-                              ${it.stock_qty} ${escapeHtml(it.unit)} (min ${it.min_stock_alert})
+                              ${it.stock_qty} ${escapeHtml(it.unit)} (${escapeHtml(t('minPrefix'))} ${it.min_stock_alert})
                             </span>
                           </td>
                         </tr>`
@@ -313,16 +428,16 @@ async function renderDashboard() {
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">${escapeHtml(t('recentBills'))}</h3>
-          <button class="btn btn-outline btn-xs" id="dash-go-sales">View All</button>
+          <button class="btn btn-subtle btn-xs" id="dash-go-sales">${escapeHtml(t('viewAll'))}</button>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Invoice</th>
+                <th>${escapeHtml(t('invoiceCol'))}</th>
                 <th>${escapeHtml(t('customerName'))}</th>
                 <th class="text-right">${escapeHtml(t('grandTotal'))}</th>
-                <th>Status</th>
+                <th>${escapeHtml(t('statusCol'))}</th>
               </tr>
             </thead>
             <tbody>
@@ -368,7 +483,7 @@ async function renderInventory() {
     <div class="card">
       <div class="card-header">
         <div class="toolbar-group">
-          <input id="inv-search" class="input search-input" type="search" value="${escapeHtml(state.inventoryFilter.q)}" placeholder="${escapeHtml(t('searchPlaceholder'))}" />
+          <input id="inv-search" class="input search-input search-pill" type="search" value="${escapeHtml(state.inventoryFilter.q)}" placeholder="${escapeHtml(t('searchPlaceholder'))}" />
           <select id="inv-category" class="input" style="max-width:210px">
             <option value="all">${escapeHtml(t('allCategories'))}</option>
             ${CATEGORIES.map(
@@ -377,13 +492,13 @@ async function renderInventory() {
           </select>
           <select id="inv-stock" class="input" style="max-width:170px">
             <option value="all" ${state.inventoryFilter.stock === 'all' ? 'selected' : ''}>${escapeHtml(t('allStock'))}</option>
-            <option value="alert" ${state.inventoryFilter.stock === 'alert' ? 'selected' : ''}>⚠️ ${escapeHtml(t('lowStockOnly'))}</option>
+            <option value="alert" ${state.inventoryFilter.stock === 'alert' ? 'selected' : ''}>${escapeHtml(t('lowStockOnly'))}</option>
             <option value="out" ${state.inventoryFilter.stock === 'out' ? 'selected' : ''}>${escapeHtml(t('outOfStock'))}</option>
           </select>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="inv-export-btn" class="btn btn-outline btn-sm">⬇ ${escapeHtml(t('exportCsv'))}</button>
-          ${isOwner ? `<button id="inv-add-btn" class="btn btn-primary btn-sm">+ ${escapeHtml(t('addProduct'))}</button>` : ''}
+          <button id="inv-export-btn" class="btn btn-subtle btn-sm">⬇ ${escapeHtml(t('exportCsv'))}</button>
+          ${isOwner ? `<button id="inv-add-btn" class="btn btn-primary btn-pill btn-sm">+ ${escapeHtml(t('addProduct'))}</button>` : ''}
         </div>
       </div>
 
@@ -442,25 +557,22 @@ function renderInventoryRows() {
   if (!tbody) return;
 
   if (state.products.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${isOwner ? 7 : 5}">No matching products found.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${isOwner ? 7 : 5}">${escapeHtml(t('noProductsFound'))}</td></tr>`;
     return;
   }
 
   tbody.innerHTML = state.products
     .map((p) => {
       const stockClass = p.stock_qty <= 0 ? 'badge-danger' : p.stock_qty <= p.min_stock_alert ? 'badge-warning' : 'badge-success';
+      const extraMeta = [p.brand, p.rack_location].filter(Boolean).join(' • ');
       return `
         <tr>
           <td><code>${escapeHtml(p.sku)}</code><span class="sub-mr">HSN ${escapeHtml(p.hsn_code)} • ${p.gst_rate}%</span></td>
-          <td>
-            <strong>${escapeHtml(p.name)}</strong>
-            ${p.name_mr ? `<span class="sub-mr">${escapeHtml(p.name_mr)}</span>` : ''}
-            ${p.brand || p.rack_location ? `<span class="sub-mr">${escapeHtml([p.brand, p.rack_location].filter(Boolean).join(' • '))}</span>` : ''}
-          </td>
+          <td>${renderProductTitle(p.name, p.name_mr, extraMeta)}</td>
           <td>${escapeHtml(tCat(p.category))}</td>
           <td class="text-right">
             <span class="badge ${stockClass}">${p.stock_qty} ${escapeHtml(p.unit)}</span>
-            <span class="sub-mr">Min: ${p.min_stock_alert}</span>
+            <span class="sub-mr">${escapeHtml(t('minPrefix'))}: ${p.min_stock_alert}</span>
           </td>
           ${isOwner ? `<td class="text-right">${fmtCurrency(p.purchase_price)}</td>` : ''}
           <td class="text-right"><strong>${fmtCurrency(p.selling_price)}</strong><span class="sub-mr">MRP ${fmtCurrency(p.mrp)}</span></td>
@@ -468,8 +580,8 @@ function renderInventoryRows() {
             isOwner
               ? `<td>
                   <div style="display:flex;gap:5px;flex-wrap:wrap">
-                    <button class="btn btn-outline btn-xs" data-act="adjust" data-id="${p.id}">± Stock</button>
-                    <button class="btn btn-outline btn-xs" data-act="edit" data-id="${p.id}">Edit</button>
+                    <button class="btn btn-subtle btn-xs" data-act="adjust" data-id="${p.id}">${escapeHtml(t('stockAdjustBtn'))}</button>
+                    <button class="btn btn-subtle btn-xs" data-act="edit" data-id="${p.id}">${escapeHtml(t('editBtn'))}</button>
                     <button class="btn btn-danger btn-xs" data-act="del" data-id="${p.id}">✕</button>
                   </div>
                 </td>`
@@ -487,7 +599,7 @@ function renderInventoryRows() {
     if (btn.dataset.act === 'adjust') btn.addEventListener('click', () => openAdjustModal(prod));
     if (btn.dataset.act === 'del') {
       btn.addEventListener('click', async () => {
-        if (!confirm(`Delete "${prod.name}" from active inventory?`)) return;
+        if (!confirm(`Delete "${prod.name}"?`)) return;
         try {
           await api(`/api/products/${id}`, { method: 'DELETE' });
           toast('Product removed', 'success');
@@ -533,7 +645,7 @@ function openProductModal(prod) {
       </div>
       <div class="field">
         <label>${escapeHtml(t('sku'))}</label>
-        <input name="sku" value="${escapeHtml(p.sku)}" placeholder="Auto if empty" />
+        <input name="sku" value="${escapeHtml(p.sku)}" placeholder="${escapeHtml(t('autoIfEmpty'))}" />
       </div>
       <div class="field">
         <label>${escapeHtml(t('category'))}</label>
@@ -590,7 +702,7 @@ function openProductModal(prod) {
         <input name="min_stock_alert" type="number" step="0.01" min="0" value="${p.min_stock_alert}" />
       </div>
       <div class="span-2" style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
-        <button type="button" class="btn btn-outline" id="modal-cancel">${escapeHtml(t('cancel'))}</button>
+        <button type="button" class="btn btn-subtle" id="modal-cancel">${escapeHtml(t('cancel'))}</button>
         <button type="submit" class="btn btn-primary">${escapeHtml(t('save'))}</button>
       </div>
     </form>
@@ -623,17 +735,17 @@ function openAdjustModal(prod) {
     `${t('adjustStock')} — ${prod.name}`,
     `
     <form id="adjust-form" class="form-stack">
-      <div>Current Stock: <strong>${prod.stock_qty} ${escapeHtml(prod.unit)}</strong></div>
+      <div>${escapeHtml(t('currentStock'))}: <strong>${prod.stock_qty} ${escapeHtml(prod.unit)}</strong></div>
       <div class="field">
-        <label>Quantity Change (+ to add, - to deduct)</label>
-        <input name="qty_change" type="number" step="0.01" placeholder="e.g. 10 or -2" required />
+        <label>${escapeHtml(t('qtyChangeLabel'))}</label>
+        <input name="qty_change" type="number" step="0.01" placeholder="10 / -2" required />
       </div>
       <div class="field">
-        <label>Reason / Note</label>
-        <input name="note" placeholder="Damaged, physical recount, sample..." required />
+        <label>${escapeHtml(t('reasonNoteLabel'))}</label>
+        <input name="note" required />
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px">
-        <button type="button" class="btn btn-outline" id="adj-cancel">${escapeHtml(t('cancel'))}</button>
+        <button type="button" class="btn btn-subtle" id="adj-cancel">${escapeHtml(t('cancel'))}</button>
         <button type="submit" class="btn btn-primary">${escapeHtml(t('save'))}</button>
       </div>
     </form>
