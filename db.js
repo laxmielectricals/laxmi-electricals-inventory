@@ -383,8 +383,14 @@ async function seedInitialData() {
     await execute('INSERT OR IGNORE INTO shop_settings (key, value) VALUES (?, ?)', k, v);
   }
 
+  const seedFlag = await queryOne("SELECT value FROM shop_settings WHERE key = 'initial_seed_done'");
+  if (seedFlag?.value === '1') {
+    return;
+  }
+
   const productRow = await queryOne('SELECT COUNT(*) AS count FROM products');
-  if (Number(productRow.count) === 0) {
+  const isFreshDatabase = Number(productRow.count) === 0;
+  if (isFreshDatabase) {
     const sampleProducts = [
       ['LE-WIR-001', 'Polycab FR-LSH Copper Wire 2.5 sq mm (90m)', 'पॉलीकॅब कॉपर वायर २.५ चौ.मिमी', 'Wires & Cables', 'Polycab', 'coil', '8544', 18, 2120, 2480, 2750, 24, 8, 'Rack A-1'],
       ['LE-WIR-002', 'Polycab FR-LSH Copper Wire 1.5 sq mm (90m)', 'पॉलीकॅब कॉपर वायर १.५ चौ.मिमी', 'Wires & Cables', 'Polycab', 'coil', '8544', 18, 1340, 1580, 1790, 32, 10, 'Rack A-1'],
@@ -438,7 +444,7 @@ async function seedInitialData() {
   }
 
   const salesRow = await queryOne('SELECT COUNT(*) AS count FROM sales');
-  if (Number(salesRow.count) === 0) {
+  if (isFreshDatabase && Number(salesRow.count) === 0) {
     const today = new Date();
     const fmtDate = (daysAgo) => {
       const d = new Date(today);
@@ -507,6 +513,8 @@ async function seedInitialData() {
       }
     }
   }
+
+  await execute("INSERT OR IGNORE INTO shop_settings (key, value) VALUES ('initial_seed_done', '1')");
 }
 
 let initPromise = null;
