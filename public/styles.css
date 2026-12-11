@@ -582,6 +582,11 @@ input.input {
   z-index: 20;
 }
 
+.min-w-0 {
+  min-width: 0;
+  flex: 1;
+}
+
 .topbar-left {
   display: flex;
   align-items: center;
@@ -1224,11 +1229,63 @@ tr:hover td {
   .kpi-value { font-size: 1.28rem; }
 
   .topbar {
-    padding: 10px 14px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .topbar-left {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .breadcrumb-tag {
+    font-size: 0.65rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .page-title {
+    font-size: 1.04rem;
+  }
+
+  .topbar-actions {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .lang-switch .seg-btn {
+    min-height: 32px;
+    padding: 4px 7px;
+    font-size: 0.72rem;
+  }
+
+  .topbar-actions .btn-pill {
+    min-width: 42px;
+    padding: 8px 12px;
   }
 
   .topbar-actions .btn-pill span[data-i18n="navPos"] {
     display: none;
+  }
+
+  .chart-bars {
+    gap: 4px;
+    padding: 10px 2px 4px;
+  }
+
+  .chart-pair {
+    gap: 3px;
+  }
+
+  .bar {
+    width: 10px;
+  }
+
+  .chart-label {
+    font-size: 0.66rem;
+    letter-spacing: -0.02em;
   }
 
   .sidebar {
