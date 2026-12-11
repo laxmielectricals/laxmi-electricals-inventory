@@ -326,7 +326,7 @@ window.Modules = {
             </select>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button id="sales-csv-btn" class="btn btn-subtle btn-sm">⬇ ${escapeHtml(t('exportCsv'))}</button>
+            <button id="sales-csv-btn" class="btn btn-subtle btn-sm"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> <span>${escapeHtml(t('exportCsv'))}</span></button>
             <button id="sales-new-btn" class="btn btn-primary btn-pill btn-sm">+ ${escapeHtml(t('navPos'))}</button>
           </div>
         </div>
@@ -1027,7 +1027,7 @@ window.Modules = {
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">${escapeHtml(t('recentMoves'))}</h3>
-          <button id="rep-csv-btn" class="btn btn-subtle btn-sm">⬇ ${escapeHtml(t('exportCsv'))}</button>
+          <button id="rep-csv-btn" class="btn btn-subtle btn-sm"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> <span>${escapeHtml(t('exportCsv'))}</span></button>
         </div>
         <div class="table-wrap">
           <table>
@@ -1140,7 +1140,7 @@ window.Modules = {
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">${escapeHtml(t('backupTitle'))}</h3>
-          <button id="download-backup-btn" class="btn btn-primary btn-pill btn-sm">⬇ ${escapeHtml(t('downloadBackupBtn'))}</button>
+          <button id="download-backup-btn" class="btn btn-primary btn-pill btn-sm"><svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> <span>${escapeHtml(t('downloadBackupBtn'))}</span></button>
         </div>
         <div class="card-body">
           <p style="margin:0;color:var(--text-muted);font-size:0.9rem">${escapeHtml(t('backupDesc'))}</p>

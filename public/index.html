@@ -87,6 +87,10 @@
             <div class="breadcrumb-tag" id="topbar-brand-tag">LAXMI ELECTRICALS</div>
             <h2 id="page-title" class="page-title">Dashboard</h2>
           </div>
+          <div id="cloud-status-pill" class="dark-status-pill hidden">
+            <span class="pulse-dot"></span>
+            <span id="cloud-status-text">Cloud Live</span>
+          </div>
         </div>
         <div class="topbar-actions">
           <div class="segmented-control lang-switch" role="group" aria-label="Language">
@@ -111,6 +115,7 @@
   <!-- SHEET MODAL -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
     <div id="modal-dialog" class="modal-dialog">
+      <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="modal-header">
         <h3 id="modal-title">Modal</h3>
         <button id="modal-close-btn" class="icon-btn" aria-label="Close">✕</button>

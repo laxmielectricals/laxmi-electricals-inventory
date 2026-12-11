@@ -21,16 +21,18 @@ const CATEGORIES = [
 const UNITS = ['pcs', 'meter', 'coil', 'box', 'set', 'kg', 'roll'];
 
 const SVG_ICONS = {
-  dashboard: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>',
-  pos: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h16v18l-3-2-2.5 2-2.5-2-2.5 2L7 19l-3 2V3z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
-  inventory: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>',
-  sales: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
-  purchases: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>',
-  suppliers: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01"/></svg>',
-  reports: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
-  settings: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
-  alert: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-  rupee: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4 4 0 0 0 0-10"/></svg>',
+  dashboard: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+  pos: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a2 2 0 0 1 2 2v16l-3-2-3 2-3-2-3 2-3-2-3 2V5a2 2 0 0 1 2-2Z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg>',
+  inventory: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>',
+  sales: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>',
+  purchases: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+  suppliers: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7a2 2 0 0 1 1.1-1.79l5-2.5a2 2 0 0 1 1.8 0l2 .99A2 2 0 0 1 16 5.5V21"/><path d="M16 10h2a2 2 0 0 1 2 2v9"/><path d="M9 9h2"/><path d="M9 13h2"/><path d="M9 17h2"/></svg>',
+  reports: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/><path d="M16 7h3v3"/></svg>',
+  settings: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
+  alert: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.29 3.86-7.6 13.15A2 2 0 0 0 4.42 20h15.16a2 2 0 0 0 1.73-2.99L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+  rupee: '<svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h11"/><path d="M6 8h11"/><path d="M6 12h4.5a4 4 0 0 0 0-8"/><path d="m6 12 8.5 8"/></svg>',
+  download: '<svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>',
+  upload: '<svg class="btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>',
 };
 
 function fmtCurrency(val) {
@@ -250,9 +252,9 @@ async function navigate(route) {
   }
 }
 
-function kpiCard({ label, value, sub, icon, tone = 'pink' }) {
+function kpiCard({ label, value, sub, icon, tone = 'indigo', variant = '' }) {
   return `
-    <div class="kpi-card">
+    <div class="kpi-card ${variant}">
       <div class="kpi-top">
         <div class="kpi-label">${escapeHtml(label)}</div>
         <div class="kpi-squircle ${tone}">${icon}</div>
@@ -284,14 +286,16 @@ async function renderDashboard() {
         value: fmtCurrency(k.today_sales_total),
         sub: `${k.today_sales_count} ${t('billsTodaySuffix')}`,
         icon: SVG_ICONS.rupee,
-        tone: 'green',
+        tone: 'glass',
+        variant: 'tone-dark',
       })}
       ${kpiCard({
         label: t('monthSales'),
         value: fmtCurrency(k.month_sales_total),
         sub: `${t('customerDue')}: ${fmtCurrency(k.month_credit_due)}`,
-        icon: SVG_ICONS.sales,
-        tone: 'blue',
+        icon: SVG_ICONS.pos,
+        tone: 'glass',
+        variant: 'tone-sky',
       })}
       ${
         isOwner
@@ -300,14 +304,16 @@ async function renderDashboard() {
               value: fmtCurrency(k.month_gross_profit),
               sub: `${t('stockCostPrefix')}: ${fmtCurrency(k.stock_cost_value)}`,
               icon: SVG_ICONS.reports,
-              tone: 'green',
+              tone: 'glass',
+              variant: 'tone-indigo',
             })
           : kpiCard({
               label: t('stockValue'),
               value: fmtCurrency(k.stock_retail_value),
               sub: `${k.total_products} ${t('activeItemsSuffix')}`,
               icon: SVG_ICONS.inventory,
-              tone: 'blue',
+              tone: 'glass',
+              variant: 'tone-indigo',
             })
       }
       ${kpiCard({
@@ -315,14 +321,14 @@ async function renderDashboard() {
         value: String(k.low_stock_count + k.out_of_stock_count),
         sub: `${k.low_stock_count} ${t('lowLabel')} • ${k.out_of_stock_count} ${t('outLabel')}`,
         icon: SVG_ICONS.alert,
-        tone: 'pink',
+        tone: 'amber',
       })}
       ${kpiCard({
         label: t('totalProducts'),
         value: String(k.total_products),
         sub: `${t('retailValuePrefix')}: ${fmtCurrency(k.stock_retail_value)}`,
         icon: SVG_ICONS.inventory,
-        tone: 'blue',
+        tone: 'indigo',
       })}
       ${kpiCard({
         label: t('supplierDue'),
@@ -338,8 +344,8 @@ async function renderDashboard() {
         <div class="card-header">
           <h3 class="card-title">${escapeHtml(t('salesVsPurchase'))}</h3>
           <div class="chart-legend">
-            <span><span class="legend-dot" style="background:#be185d"></span>${escapeHtml(t('salesLegend'))}</span>
-            <span><span class="legend-dot" style="background:#8e8e93"></span>${escapeHtml(t('purchasesLegend'))}</span>
+            <span><span class="legend-dot" style="background:#5654e8"></span>${escapeHtml(t('salesLegend'))}</span>
+            <span><span class="legend-dot" style="background:#11131c"></span>${escapeHtml(t('purchasesLegend'))}</span>
           </div>
         </div>
         <div class="card-body">
@@ -351,8 +357,8 @@ async function renderDashboard() {
                 return `
                   <div class="chart-col" title="${d.label}: ${fmtCurrency(d.sales)} | ${fmtCurrency(d.purchases)}">
                     <div class="chart-pair">
-                      <div class="bar bar-sales" style="height:${Math.max(4, sh)}px"></div>
-                      <div class="bar bar-purchase" style="height:${Math.max(4, ph)}px"></div>
+                      <div class="bar bar-sales" style="height:${Math.max(5, sh)}px"></div>
+                      <div class="bar bar-purchase" style="height:${Math.max(5, ph)}px"></div>
                     </div>
                     <div class="chart-label">${escapeHtml(d.label)}</div>
                   </div>`;
@@ -374,7 +380,7 @@ async function renderDashboard() {
                 <div class="progress-row">
                   <div class="progress-label">
                     <span>${escapeHtml(tCat(c.category))} (${c.item_count})</span>
-                    <span>${fmtCurrency(c.retail_value)}</span>
+                    <span class="num">${fmtCurrency(c.retail_value)}</span>
                   </div>
                   <div class="progress-track">
                     <div class="progress-fill" style="width:${pct}%"></div>
@@ -392,7 +398,7 @@ async function renderDashboard() {
           <h3 class="card-title">${escapeHtml(t('lowStockList'))}</h3>
           <button class="btn btn-subtle btn-xs" id="dash-go-lowstock">${escapeHtml(t('viewAll'))}</button>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap desktop-table-only">
           <table>
             <thead>
               <tr>
@@ -412,7 +418,7 @@ async function renderDashboard() {
                           <td>${renderProductTitle(it.name, it.name_mr)}</td>
                           <td>${escapeHtml(it.rack_location || '—')}</td>
                           <td class="text-right">
-                            <span class="badge ${it.stock_qty <= 0 ? 'badge-danger' : 'badge-warning'}">
+                            <span class="badge num ${it.stock_qty <= 0 ? 'badge-danger' : 'badge-warning'}">
                               ${it.stock_qty} ${escapeHtml(it.unit)} (${escapeHtml(t('minPrefix'))} ${it.min_stock_alert})
                             </span>
                           </td>
@@ -423,6 +429,26 @@ async function renderDashboard() {
             </tbody>
           </table>
         </div>
+        <div class="mobile-cards-only">
+          ${
+            data.low_stock_items.length === 0
+              ? `<div class="mobile-item-row" style="color:var(--text-muted)">${escapeHtml(t('allItemsStocked'))}</div>`
+              : data.low_stock_items
+                  .map(
+                    (it) => `
+                    <div class="mobile-item-row">
+                      <div>
+                        <div>${renderProductTitle(it.name, it.name_mr)}</div>
+                        <div class="sub-mr">${escapeHtml(it.rack_location || '—')}</div>
+                      </div>
+                      <span class="badge num ${it.stock_qty <= 0 ? 'badge-danger' : 'badge-warning'}">
+                        ${it.stock_qty} / ${it.min_stock_alert}
+                      </span>
+                    </div>`
+                  )
+                  .join('')
+          }
+        </div>
       </div>
 
       <div class="card">
@@ -430,7 +456,7 @@ async function renderDashboard() {
           <h3 class="card-title">${escapeHtml(t('recentBills'))}</h3>
           <button class="btn btn-subtle btn-xs" id="dash-go-sales">${escapeHtml(t('viewAll'))}</button>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap desktop-table-only">
           <table>
             <thead>
               <tr>
@@ -441,19 +467,44 @@ async function renderDashboard() {
               </tr>
             </thead>
             <tbody>
-              ${data.recent_sales
-                .map(
-                  (s) => `
-                  <tr>
-                    <td><strong>${escapeHtml(s.invoice_number)}</strong><span class="sub-mr">${escapeHtml(s.sale_date)}</span></td>
-                    <td>${escapeHtml(s.customer_name)}</td>
-                    <td class="text-right"><strong>${fmtCurrency(s.total_amount)}</strong></td>
-                    <td><span class="badge ${s.payment_status === 'paid' ? 'badge-success' : 'badge-warning'}">${escapeHtml(t(s.payment_status))}</span></td>
-                  </tr>`
-                )
-                .join('')}
+              ${
+                data.recent_sales.length === 0
+                  ? `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:26px">${escapeHtml(t('noBillsFound'))}</td></tr>`
+                  : data.recent_sales
+                      .map(
+                        (s) => `
+                        <tr>
+                          <td><strong>${escapeHtml(s.invoice_number)}</strong><span class="sub-mr">${escapeHtml(s.sale_date)}</span></td>
+                          <td>${escapeHtml(s.customer_name)}</td>
+                          <td class="text-right"><strong>${fmtCurrency(s.total_amount)}</strong></td>
+                          <td><span class="badge ${s.payment_status === 'paid' ? 'badge-success' : 'badge-warning'}">${escapeHtml(t(s.payment_status))}</span></td>
+                        </tr>`
+                      )
+                      .join('')
+              }
             </tbody>
           </table>
+        </div>
+        <div class="mobile-cards-only">
+          ${
+            data.recent_sales.length === 0
+              ? `<div class="mobile-item-row" style="justify-content:center;color:var(--text-muted)">${escapeHtml(t('noBillsFound'))}</div>`
+              : data.recent_sales
+                  .map(
+                    (s) => `
+                    <div class="mobile-item-row">
+                      <div>
+                        <div><strong>${escapeHtml(s.invoice_number)}</strong></div>
+                        <div class="sub-mr">${escapeHtml(s.customer_name)} • ${escapeHtml(s.sale_date)}</div>
+                      </div>
+                      <div style="text-align:right">
+                        <div class="num"><strong>${fmtCurrency(s.total_amount)}</strong></div>
+                        <span class="badge ${s.payment_status === 'paid' ? 'badge-success' : 'badge-warning'}">${escapeHtml(t(s.payment_status))}</span>
+                      </div>
+                    </div>`
+                  )
+                  .join('')
+          }
         </div>
       </div>
     </div>
@@ -497,8 +548,8 @@ async function renderInventory() {
           </select>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="inv-export-btn" class="btn btn-subtle btn-sm">⬇ ${escapeHtml(t('exportCsv'))}</button>
-          ${isOwner ? `<button id="inv-import-btn" class="btn btn-subtle btn-sm">⬆ ${escapeHtml(t('importCsv'))}</button>` : ''}
+          <button id="inv-export-btn" class="btn btn-subtle btn-sm">${SVG_ICONS.download} <span>${escapeHtml(t('exportCsv'))}</span></button>
+          ${isOwner ? `<button id="inv-import-btn" class="btn btn-subtle btn-sm">${SVG_ICONS.upload} <span>${escapeHtml(t('importCsv'))}</span></button>` : ''}
           ${isOwner ? `<button id="inv-add-btn" class="btn btn-primary btn-pill btn-sm">+ ${escapeHtml(t('addProduct'))}</button>` : ''}
         </div>
       </div>
@@ -873,7 +924,7 @@ function openCsvImportModal() {
     <div class="form-stack">
       <div style="font-size:0.86rem;color:var(--text-muted)">${escapeHtml(t('csvHelpHint'))}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" id="csv-sample-btn" class="btn btn-subtle btn-sm">⬇ ${escapeHtml(t('downloadSampleCsv'))}</button>
+        <button type="button" id="csv-sample-btn" class="btn btn-subtle btn-sm">${SVG_ICONS.download} <span>${escapeHtml(t('downloadSampleCsv'))}</span></button>
       </div>
       <div class="field">
         <label>${escapeHtml(t('chooseCsvFile'))}</label>
@@ -1066,6 +1117,12 @@ async function initApp() {
     const cfg = await api('/api/config');
     if (cfg.hideDemoLogin) {
       document.getElementById('demo-login-box')?.classList.add('hidden');
+    }
+    const statusPill = document.getElementById('cloud-status-pill');
+    const statusText = document.getElementById('cloud-status-text');
+    if (statusPill && statusText) {
+      statusText.textContent = cfg.cloudMode ? 'Cloud Live' : 'Local Mode';
+      statusPill.classList.remove('hidden');
     }
   } catch {}
 

@@ -243,6 +243,7 @@ window.I18N = {
     partial: { en: 'Partial', mr: 'अर्धवट जमा' },
     credit: { en: 'Credit', mr: 'उधारी' },
     unpaid: { en: 'Unpaid', mr: 'बाकी' },
+    noBillsFound: { en: 'No bills created yet.', mr: 'अजून कोणतेही बिल बनवलेले नाही.' },
   },
 
   categories: {
